@@ -4,8 +4,8 @@ From a chest CT to a follow-up plan for an incidental thoracic aortic finding, i
 
 | Stage | What happens | In this repo |
 |---|---|---|
-| 1. Measurement | The aorta is segmented on the CT and its diameter is measured in four regions: root, ascending, arch, descending. | `src/pixels_to_plan/imaging/` |
-| 2. EHR retrieval | The record before the CT is searched for the few facts the finding needs: age, blood pressure, bicuspid valve, prior echo, and so on. | `src/pixels_to_plan/ehr.py`, `tree.py` |
+| 1. Measurement | The aorta is segmented on the CT and its diameter is measured in four regions: root, ascending, arch, descending. | `src/beyond_the_clot/imaging/` |
+| 2. EHR retrieval | The record before the CT is searched for the few facts the finding needs: age, blood pressure, bicuspid valve, prior echo, and so on. | `src/beyond_the_clot/ehr.py`, `tree.py` |
 | 3. Reasoning | Questions are answered from Stage 1 and 2: is the aorta dilated, is the finding new, is heritable disease a concern? | `tree.py` (tree-based), `llm.py` (LLM-based) |
 | 4. Action | The tree suggests surveillance, specialist referrals and management options. Each item shows its rationale and applicable guideline references. | `plan.py` |
 
@@ -86,7 +86,7 @@ Tests: `python -m pytest` (or `python -m unittest discover tests`).
 ## The tree is data, the reader is code
 
 `knowledge/tree.json` holds every node and every rule. The code that reads it has no clinical content:
-`src/pixels_to_plan/tree.py` in Python and `docs/assets/engine.js` in the browser are the same reader, and they are
+`src/beyond_the_clot/tree.py` in Python and `docs/assets/engine.js` in the browser are the same reader, and they are
 checked against each other. To change what the pipeline does, edit the tree.
 
 ```json
@@ -112,7 +112,7 @@ checked against each other. To change what the pipeline does, edit the tree.
 
 ```
 knowledge/tree.json        the tree: nodes, rules, guideline quotes
-src/pixels_to_plan/
+src/beyond_the_clot/
   imaging/                 Stage 1: DICOM to NIfTI, TotalSegmentator, centerline, four-region diameters
   ehr.py, case.py          the EHR export and the case folder
   tree.py                  the tree reader: retrieve (Stage 2), evaluate (Stage 3 and 4), summarize

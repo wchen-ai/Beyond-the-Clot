@@ -1,4 +1,4 @@
-"""Command line: p2p <command> (or python -m pixels_to_plan <command>).
+"""Command line: p2p <command> (or python -m beyond_the_clot <command>).
 
   dicom2nifti   DICOM series folder -> CT NIfTI
   segment       CT NIfTI -> TotalSegmentator multilabel segmentation

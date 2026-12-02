@@ -3,7 +3,7 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pixels-to-plan"
+name = "beyond-the-clot"
 version = "0.2.0"
 description = "From a chest CT to a follow-up plan for an incidental thoracic aortic finding: measure, retrieve, reason, act"
 readme = "README.md"
@@ -26,7 +26,7 @@ web = ["Pillow>=9"]
 dev = ["pytest>=7"]
 
 [project.scripts]
-p2p = "pixels_to_plan.cli:main"
+p2p = "beyond_the_clot.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

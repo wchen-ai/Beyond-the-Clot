@@ -17,7 +17,7 @@ def dicom_to_nifti(dicom_dir, out_path):
         import dicom2nifti
         import dicom2nifti.settings as settings
     except ImportError as e:  # pragma: no cover - optional dependency
-        raise ImportError("DICOM conversion needs dicom2nifti: pip install 'pixels-to-plan[imaging]'") from e
+        raise ImportError("DICOM conversion needs dicom2nifti: pip install 'beyond-the-clot[imaging]'") from e
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     settings.disable_validate_slice_increment()      # tolerate small gaps, as scanners export them

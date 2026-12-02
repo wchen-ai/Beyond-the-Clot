@@ -1,6 +1,6 @@
 /* Beyond the Clot: the tree reader, in the browser.
  *
- * This file is the JavaScript twin of src/pixels_to_plan/tree.py and llm.py. It holds no clinical content:
+ * This file is the JavaScript twin of src/beyond_the_clot/tree.py and llm.py. It holds no clinical content:
  * every node and rule comes from the tree (data/tree.js).
  *
  *   P2P.retrieve(tree, cs, overrides)   Stage 1 and 2: the value of every input node for one case
@@ -240,7 +240,7 @@
     return out;
   }
 
-  /* ---------- LLM-based reasoning: the same prompt as src/pixels_to_plan/llm.py ---------- */
+  /* ---------- LLM-based reasoning: the same prompt as src/beyond_the_clot/llm.py ---------- */
   var SYSTEM = 'You support a clinical team that follows up incidental thoracic aortic findings seen on chest CT. ' +
     'You reason over a small decision tree for one patient. The tree\'s nodes are given to you. Your output is a draft for ' +
     'clinician review: nothing you write is ordered, and a clinician decides every item.\n\nRules:\n' +

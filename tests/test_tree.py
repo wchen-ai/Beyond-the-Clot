@@ -2,9 +2,9 @@
 import json
 import unittest
 
-from pixels_to_plan import ehr, paths, tree as T
-from pixels_to_plan.case import load_case
-from pixels_to_plan.plan import build_plan, to_markdown
+from beyond_the_clot import ehr, paths, tree as T
+from beyond_the_clot.case import load_case
+from beyond_the_clot.plan import build_plan, to_markdown
 
 CT = "2020-06-01T12:00"
 

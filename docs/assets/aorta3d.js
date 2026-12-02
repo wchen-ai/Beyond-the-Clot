@@ -1,4 +1,4 @@
-/* 3D aorta viewer (WebGL, no library). The model is packed by src/pixels_to_plan/web.py:
+/* 3D aorta viewer (WebGL, no library). The model is packed by src/beyond_the_clot/web.py:
  * uint16 positions, int8 normals and uint16 indices per part; parts are region surfaces, centerline pieces and rings.
  *
  *   var v = Aorta3D(canvas, pack);        // null when WebGL is not available

@@ -9,14 +9,14 @@ import numpy as np
 HAVE = all(importlib.util.find_spec(m) for m in ("pydicom", "dicom2nifti"))
 
 
-@unittest.skipUnless(HAVE, "needs pydicom and dicom2nifti (pip install 'pixels-to-plan[imaging]' pydicom)")
+@unittest.skipUnless(HAVE, "needs pydicom and dicom2nifti (pip install 'beyond-the-clot[imaging]' pydicom)")
 class DicomToNifti(unittest.TestCase):
     def test_round_trip_keeps_hounsfield_units(self):
         import nibabel as nib
         from pydicom.dataset import FileDataset, FileMetaDataset
         from pydicom.uid import CTImageStorage, ExplicitVRLittleEndian, generate_uid
 
-        from pixels_to_plan.imaging.dicom import dicom_to_nifti
+        from beyond_the_clot.imaging.dicom import dicom_to_nifti
         nz, ny, nx = 12, 32, 40
         hu = np.random.default_rng(0).integers(-1000, 1500, size=(nz, ny, nx)).astype(np.int16)
         with tempfile.TemporaryDirectory() as tmp:

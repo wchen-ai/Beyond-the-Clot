@@ -5,7 +5,7 @@ guideline text). It returns JSON: an answer and a reason for every question, a d
 every action, an impression sentence and a note for the reviewer. It may choose only among the tree's actions.
 
 API keys are read only from the environment (ANTHROPIC_API_KEY, OPENAI_API_KEY) by the provider SDKs; nothing here
-reads, prints or writes a key. Requires `pip install 'pixels-to-plan[llm]'`.
+reads, prints or writes a key. Requires `pip install 'beyond-the-clot[llm]'`.
 
 docs/assets/engine.js builds the same prompt in the browser for the live demo.
 """
