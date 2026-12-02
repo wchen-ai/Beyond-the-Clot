@@ -2,7 +2,7 @@
 
 ## The demo cases are scenarios
 
-`demo/aneurysm`, `demo/dilation` and `demo/normal` each pair one de-identified INSPECT scan with a fictional chart.
+Patient A (`demo/aneurysm`) and Patient B (`demo/normal`) each pair one de-identified INSPECT scan with a fictional chart.
 For each scan, the browser shows 36 downsampled axial slices (384 × 384 pixels), a segmentation overlay,
 a 3D aortic model and diameter measurements. All names, medical record numbers, encounter dates and EHR histories
 were created for the demonstration. [Stanford AIMI INSPECT dataset](https://aimi.stanford.edu/datasets/inspect-Multimodal-Dataset-for-Pulmonary-Embolism-Diagnosis-and-Prognosis)
@@ -18,7 +18,6 @@ No row of `ehr.csv` describes a real person. The names do not belong to the peop
 | Case | INSPECT image | Measured class | The story the record tells |
 |---|---|---|---|
 | `aneurysm` | PE452a659 | root aneurysm, 45.8 mm | 38 years old, hypertension, bicuspid aortic valve on an echo three years ago, ECG done the same morning. The demo routes this case to cardiology and medical genetics, with subsequent imaging coordinated by the specialist |
-| `dilation` | PE9f36b3 | root 40.8 mm and ascending 43.4 mm | 46 years old, hypertension, no echo, no ECG, no cardiology visit |
 | `normal` | PE45299e1 | normal | 32 years old, no aortic history |
 
 ### Files per case
@@ -33,7 +32,7 @@ No row of `ehr.csv` describes a real person. The names do not belong to the peop
 | `output/aorta_4regions_seg.nii.gz` | Label map on the CT grid: 1 root, 2 ascending, 3 arch, 4 descending |
 | `output/centerline/` | Centerline, branches and diameter profile |
 | `output/plan.json`, `plan.md` | The tree-based plan |
-| `output/llm_plan.json` | The recorded LLM-based run for the dilation and normal cases. The earlier aneurysm run is archived separately and is excluded from the live demo. |
+| `output/llm_plan.json` | The recorded LLM-based run for Patient B. The earlier aneurysm run is archived separately and is excluded from the live demo. |
 
 The CT volumes are not in the repository (`demo/*/ct.nii.gz` is ignored). They are needed only to rebuild the CT
 slices of the live demo (`p2p export-web`); get them from INSPECT by image id. `p2p export-web --no-images` rebuilds

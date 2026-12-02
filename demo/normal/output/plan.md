@@ -2,7 +2,7 @@
 
 **Draft for clinician review, not an order.** Simplified demonstration tree. Thresholds, bindings and guideline links are a draft for clinician review, not clinical advice.
 
-- Patient: Maren Lindqvist, Female, age 32.5 (fictitious scenario)
+- Patient: Patient B, Female, age 32.5 (fictitious scenario)
 - Study: CT Angiogram Chest, PE Protocol, 2018-08-20T17:58
 - Tree: Incidental thoracic aortic finding: demo tree (demo-1.1)
 - EHR: 10 of 11 rows are before the CT

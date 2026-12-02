@@ -1,9 +1,9 @@
 {
  "case_id": "normal",
  "patient": {
-  "name": "Maren Lindqvist",
-  "tab": "Lindqvist, Maren",
-  "initials": "ML",
+  "name": "Patient B",
+  "tab": "Patient B",
+  "initials": "B",
   "mrn": "DEMO-0460218",
   "location": "ED-09",
   "chief_complaint": "Chest pain",

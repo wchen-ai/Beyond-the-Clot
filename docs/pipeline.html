@@ -3,7 +3,7 @@
   Pixels to Plan live demo, page 2: Stage 1 to 4 for one case.
   The page draws whatever tree it is given (data/tree.js, or the tree saved by editor.html in this browser) and
   reasons along it in the browser: tree-based (assets/engine.js) or LLM-based (your API key, or the recorded output).
-  URL options: ?case=aneurysm|dilation|normal  &mode=tree|llm  &anim=0 (no animation)  &sim=1 (show the recorded LLM output)
+  URL options: ?case=aneurysm|normal  &mode=tree|llm  &anim=0 (no animation)  &sim=1 (show the recorded LLM output)
                &node=<id> (open one node)
 -->
 <html lang="en">
@@ -60,7 +60,7 @@
     </aside>
   </div>
 </div>
-<div class="foot">Measurements come from three de-identified INSPECT scans. Names, record numbers, dates and EHR histories are fictional. A draft for clinician review, not clinical advice.</div>
+<div class="foot">Measurements come from two de-identified INSPECT scans. Names, record numbers, dates and EHR histories are fictional. A draft for clinician review, not clinical advice.</div>
 
 <script src="data/tree.js"></script>
 <script src="data/cases.js"></script>
@@ -200,7 +200,7 @@ function resultTree() {
 function resultLLM() {
   const L = llm[cur], rec = SIM.cases[cur], p = form.provider;
   let h = '<h3>LLM-based reasoning</h3><div class="small" style="margin-bottom:10px">The model gets the same Stage 1 and 2 values and the same Stage 3 and 4 nodes, and answers every node. Its answers are then compared with the tree.</div>' +
-    '<div class="row" style="margin-bottom:10px"><button class="btn g" id="simBtn"' + (!rec || form.busy ? ' disabled' : '') + '>Simulate API output</button><span class="small muted">' + (rec ? 'recorded: ' + esc(rec.model) : 'Revised case. Recorded examples are available under Dilation and Normal.') + '</span></div>' +
+    '<div class="row" style="margin-bottom:10px"><button class="btn g" id="simBtn"' + (!rec || form.busy ? ' disabled' : '') + '>Simulate API output</button><span class="small muted">' + (rec ? 'recorded: ' + esc(rec.model) : 'Revised case. A recorded example is available for Patient B.') + '</span></div>' +
     '<label class="field"><span>Provider</span><select id="prov"><option value="anthropic"' + (p === 'anthropic' ? ' selected' : '') + '>Anthropic</option><option value="openai"' + (p === 'openai' ? ' selected' : '') + '>OpenAI</option></select></label>' +
     '<label class="field"><span>Model</span><input type="text" id="model" value="' + esc(form.model[p]) + '" placeholder="' + (p === 'openai' ? 'model id your key can use' : 'claude-opus-5-5') + '" spellcheck="false"></label>' +
     '<label class="field"><span>Your API key</span><input type="password" id="key" value="' + esc(apiKey) + '" placeholder="' + (p === 'openai' ? 'sk-…' : 'sk-ant-…') + '" autocomplete="off" spellcheck="false"></label>' +
@@ -301,7 +301,7 @@ function wireNode() {
 }
 
 /* ---------- setup ---------- */
-CASES.forEach(c => { const a = document.createElement('a'); a.className = 'casebtn'; a.dataset.c = c.id; a.innerHTML = esc(c.study_class.charAt(0).toUpperCase() + c.study_class.slice(1)) + '<small>' + esc(c.patient.tab.split(',')[0]) + '</small>';
+CASES.forEach(c => { const a = document.createElement('a'); a.className = 'casebtn'; a.dataset.c = c.id; a.innerHTML = esc(c.patient.tab) + ' <small>' + esc(c.study_class.charAt(0).toUpperCase() + c.study_class.slice(1)) + '</small>';
   a.addEventListener('click', () => { if (form.busy) return; cur = c.id; form.error = ''; play(); }); $('caseSeg').appendChild(a); });
 $('modeSeg').querySelectorAll('a').forEach(a => a.addEventListener('click', () => { if (form.busy) return; mode = a.dataset.m; sideTab = 'result'; selected = null; play(); }));
 $('replay').addEventListener('click', () => { if (!form.busy) play(); });

@@ -4,7 +4,7 @@
   Add, change and remove nodes in any stage, and edit the conditions that link them. You can also start from an empty tree.
   Every change is evaluated at once on the chosen case and saved in this browser, where pipeline.html picks it up.
   The tree is plain JSON: Export gives the same format as knowledge/tree.json, which the Python reader runs unchanged.
-  URL options: ?case=aneurysm|dilation|normal  &node=<id>  &new=1 (start from an empty tree)
+  URL options: ?case=aneurysm|normal  &node=<id>  &new=1 (start from an empty tree)
 -->
 <html lang="en">
 <head>
@@ -260,7 +260,7 @@ function wireTree() {
 }
 
 /* ---------- top bar ---------- */
-CASES.forEach(c => { const a = document.createElement('a'); a.className = 'casebtn'; a.dataset.c = c.id; a.innerHTML = esc(cap(c.study_class)) + '<small>' + esc(c.patient.tab.split(',')[0]) + '</small>';
+CASES.forEach(c => { const a = document.createElement('a'); a.className = 'casebtn'; a.dataset.c = c.id; a.innerHTML = esc(c.patient.tab) + ' <small>' + esc(cap(c.study_class)) + '</small>';
   a.addEventListener('click', () => { cur = c.id; apply(true); }); $('caseSeg').appendChild(a); });
 $('bNew').addEventListener('click', () => { tree = emptyTree(); selected = null; apply(true); });
 $('bShip').addEventListener('click', () => { tree = P2P.defaultTree(); selected = null; apply(true); });

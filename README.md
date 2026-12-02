@@ -11,8 +11,8 @@ From a chest CT to a follow-up plan for an incidental thoracic aortic finding, i
 
 The output is a **draft for clinician review**. Nothing is ordered.
 
-This is the RSNA hackathon version: a small, readable tree (4 + 12 + 11 + 6 nodes) and three scenario cases
-(normal, dilation, aneurysm). It is a demonstration, not a clinical product.
+This is the RSNA hackathon version: a small, readable tree (4 + 12 + 11 + 6 nodes) and two scenario cases
+(Patient A with a root aneurysm and Patient B with normal aortic measurements). It is a demonstration, not a clinical product.
 
 ## Live demo
 
@@ -26,7 +26,7 @@ This is the RSNA hackathon version: a small, readable tree (4 + 12 + 11 + 6 node
 
 LLM-based reasoning has two buttons:
 
-- **Simulate API output** shows a recorded model response for the dilation and normal cases (Claude Opus 5.5, `demo/<case>/output/llm_plan.json`).
+- **Simulate API output** shows a recorded model response for Patient B (Claude Opus 5.5, `demo/<case>/output/llm_plan.json`).
 - **Run with my API key** calls Anthropic or OpenAI straight from your browser. The key stays in the page's memory,
   is sent only to the provider, and is gone when you reload.
 
@@ -38,7 +38,7 @@ The site is static: no server and no build step. To look at it locally, open `do
 ```bash
 pip install -e .                 # measurement and tree-based reasoning
 p2p check-tree                   # validate knowledge/tree.json
-p2p demo                         # the three demo cases: measure, then plan (about 1.5 min per case)
+p2p demo                         # both demo cases: measure, then plan (about 1.5 min per case)
 p2p demo --skip-measure          # reuse the stored measurements: plans only (instant)
 ```
 
@@ -49,9 +49,8 @@ Each case gets `output/plan.json` and `output/plan.md`. For the aneurysm case th
 
 | Case | Measured (root / ascending / arch / descending, mm) | Suggested |
 |---|---|---|
-| `aneurysm` | 45.8 / 32.4 / 29.8 / 28.5 | cardiology and medical genetics referrals |
-| `dilation` | 40.8 / 43.4 / 34.0 / 31.9 | echocardiogram, ECG, follow-up imaging, cardiology |
-| `normal` | 23.8 / 22.6 / 19.3 / 16.2 | nothing |
+| Patient A · `aneurysm` | 45.8 / 32.4 / 29.8 / 28.5 | cardiology and medical genetics referrals |
+| Patient B · `normal` | 23.8 / 22.6 / 19.3 / 16.2 | nothing |
 
 One case, your own tree, or the LLM:
 
@@ -128,9 +127,9 @@ tests/
 
 ## Data
 
-The demo uses three de-identified CT pulmonary angiograms from Stanford AIMI's INSPECT dataset. For each scan,
+The demo uses two de-identified CT pulmonary angiograms from Stanford AIMI's INSPECT dataset. For each scan,
 the viewer shows 36 downsampled axial slices, an aortic segmentation overlay, a 3D model and diameter measurements.
-We created the names, dates, medical record numbers and EHR histories for the three fictional scenarios. [Data details](DATA.md)
+We created the names, dates, medical record numbers and EHR histories for the two fictional scenarios. [Data details](DATA.md)
 
 ## Limits
 

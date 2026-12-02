@@ -174,12 +174,12 @@
   <div id="win">
     <div id="appbar">
       <div class="logo"><img id="logo" alt=""></div>
-      <div class="ctx fade">EMERGENCY DEPARTMENT &ndash; ED MAIN &ndash; NORTHCOTT, JAMIE A.</div>
+      <div class="ctx fade">EMERGENCY DEPARTMENT &ndash; ED MAIN</div>
       <div class="search fade">&#9906; Search (Ctrl+Space)</div>
       <div class="right fade"><span>Print</span><span>Log Out</span><span class="badge-env">DEMO</span><div class="avatar">JN</div></div>
     </div>
     <div id="toolbar2"><span>Reference</span><span>ED Chart</span><span>Care Plan</span><span>Handoff</span><span>Radiology</span></div>
-    <div id="pttabs"><div class="pttab">Lindqvist, Maren <b>&#10005;</b></div><div class="pttab on" id="ptTab"></div></div>
+    <div id="pttabs"><div class="pttab on" id="ptTab"></div><div class="pttab">Patient B</div></div>
     <aside id="banner"><div class="binner" id="binner"></div></aside>
     <nav id="acts"></nav>
     <section id="pane">
@@ -249,7 +249,7 @@ function startDemo() {
    ===================================================================== */
 var CFG = {
   duration: 58,
-  patient: { initials: 'GW', nameHtml: 'Gerald M.<br>Whitcombe', tab: 'Whitcombe, Gerald M.', bed: 'ED-14', sex: 'Male', age: '38 y.o.',
+  patient: { initials: 'A', nameHtml: 'Patient A', tab: 'Patient A', bed: 'ED-14', sex: 'Male', age: '38 y.o.',
              history: 'Prior echo: bicuspid aortic valve' },          // scripted for the demo
   study: { title: 'CT Angiogram Chest, PE Protocol', sub: '04/09/2018 09:00 &nbsp;|&nbsp; Accession DEMO-IMG-6073 (synthetic)' },
   showEhrSource: true,       // light up age + prior echo in the patient sidebar before the suggestion appears
@@ -343,7 +343,7 @@ function sizeCanvas(c, w, h) {
    4. static content
    ===================================================================== */
 $('logo').src = window.LOGO;
-$('ptTab').innerHTML = CFG.patient.tab + ' <b>&#10005;</b>';
+$('ptTab').textContent = CFG.patient.tab;
 $('stTitle').textContent = CFG.study.title; $('stSub').innerHTML = CFG.study.sub;
 $('dashTitle').textContent = CFG.dashboardTab;
 $('popTitle').textContent = CFG.popupTitle;
@@ -387,14 +387,14 @@ var rootPart = PARTS.filter(function (p) { return p.kind === 'ring' && p.part ==
 $('rootLab').innerHTML = '<span>' + rootPart.cls + '</span>' + CFG.regions[0].name + ' &nbsp;' + rootPart.mm.toFixed(1) + ' mm';
 $('legend').innerHTML = CFG.regions.map(function (r) { return '<div><i style="background:' + r.col + '"></i>' + r.name + '</div>'; }).join('');
 
-// dashboard rows: row 0 is this patient, the others are already completed (green, no text)
+// Patient A progresses through the simulation. Patient B has a normal CT.
 var PERSON = '<svg viewBox="0 0 20 20"><circle cx="10" cy="6.2" r="3.6" fill="FILL"/><path d="M3,18 V15 Q3,11 10,11 Q17,11 17,15 V18 Z" fill="FILL"/></svg>';
-var BW = [[66, 46, 58], [78, 52], [48, 72, 60], [70, 42], [56, 66, 44], [76, 50], [44, 62, 54], [68, 54]], DROWS = [];
-BW.forEach(function (ws, i) {
+var DROWS = [];
+[CFG.patient.tab, 'Patient B'].forEach(function (name, i) {
   var el = document.createElement('div'); el.className = 'drow' + (i === 0 ? ' me' : ''); el.style.top = (66 + i * 56) + 'px';
   el.innerHTML = '<div class="av"' + (i === 0 ? ' style="background:#fff"' : '') + '>' + PERSON.replace(/FILL/g, i === 0 ? '#009CDE' : '#9A9A9A') + '</div><div class="mod">CT</div>' +
-    '<div class="bul">' + ws.map(function (w) { return '<span><i style="width:' + w + '%"></i></span>'; }).join('') + '</div>' +
-    '<div class="pill' + (i === 0 ? '' : ' g') + '"></div>';
+    '<div class="bul">' + name + '</div>' +
+    '<div class="pill' + (i === 0 ? '' : ' g') + '">' + (i === 0 ? '' : 'No flag') + '</div>';
   $('rows').appendChild(el); DROWS.push(el);
 });
 var pill = DROWS[0].lastChild;

@@ -1,9 +1,9 @@
 {
  "case_id": "aneurysm",
  "patient": {
-  "name": "Gerald M. Whitcombe",
-  "tab": "Whitcombe, Gerald M.",
-  "initials": "GW",
+  "name": "Patient A",
+  "tab": "Patient A",
+  "initials": "A",
   "mrn": "DEMO-0482957",
   "location": "ED-14",
   "chief_complaint": "Shortness of breath",

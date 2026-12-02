@@ -1,4 +1,4 @@
-"""The tree reader: rule semantics on a tiny tree, and the three demo cases on the shipped tree."""
+"""The tree reader: rule semantics on a tiny tree, and the two demo cases on the shipped tree."""
 import json
 import unittest
 
@@ -95,7 +95,6 @@ class Reader(unittest.TestCase):
 class DemoCases(unittest.TestCase):
     EXPECTED = {
         "aneurysm": ["S4.refer_cardiology", "S4.refer_genetics"],
-        "dilation": ["S4.order_tte", "S4.order_ecg", "S4.order_surveillance", "S4.refer_cardiology"],
         "normal": [],
     }
 
@@ -130,8 +129,11 @@ class DemoCases(unittest.TestCase):
         self.assertIn("S4.order_tte", [a["id"] for a in plan["suggested_actions"]])
 
     def test_scenarios_are_marked_fictitious(self):
-        for case in self.EXPECTED:
+        labels = {"aneurysm": "Patient A", "normal": "Patient B"}
+        self.assertEqual({p.parent.name for p in paths.DEMO.glob("*/case.json")}, set(labels))
+        for case, label in labels.items():
             meta = json.loads((paths.DEMO / case / "case.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["patient"]["name"], label)
             self.assertTrue(meta["patient"]["fictitious"])
 
 

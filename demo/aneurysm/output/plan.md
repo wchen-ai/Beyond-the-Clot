@@ -2,7 +2,7 @@
 
 **Draft for clinician review, not an order.** Simplified demonstration tree. Thresholds, bindings and guideline links are a draft for clinician review, not clinical advice.
 
-- Patient: Gerald M. Whitcombe, Male, age 38.4 (fictitious scenario)
+- Patient: Patient A, Male, age 38.4 (fictitious scenario)
 - Study: CT Angiogram Chest, PE Protocol, 2018-04-09T09:00
 - Tree: Incidental thoracic aortic finding: demo tree (demo-1.1)
 - EHR: 17 of 18 rows are before the CT
