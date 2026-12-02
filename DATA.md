@@ -2,7 +2,10 @@
 
 ## The demo cases are scenarios
 
-`demo/aneurysm`, `demo/dilation` and `demo/normal` are **scenario cases**. Each has two parts:
+`demo/aneurysm`, `demo/dilation` and `demo/normal` each pair one de-identified INSPECT scan with a fictional chart.
+For each scan, the browser shows 36 downsampled axial slices (384 × 384 pixels), a segmentation overlay,
+a 3D aortic model and diameter measurements. All names, medical record numbers, encounter dates and EHR histories
+were created for the demonstration. [Stanford AIMI INSPECT dataset](https://aimi.stanford.edu/datasets/inspect-Multimodal-Dataset-for-Pulmonary-Embolism-Diagnosis-and-Prognosis)
 
 | Part | Real or invented | Source |
 |---|---|---|

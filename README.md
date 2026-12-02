@@ -128,9 +128,9 @@ tests/
 
 ## Data
 
-The three CTs are public, de-identified CT pulmonary angiograms from the INSPECT dataset (Stanford AIMI). The
-segmentations and measurements are real. **The patients are not**: the names, dates, record numbers and EHR rows were
-written for the demo so that each case tells a short, clear story. See `DATA.md`.
+The demo uses three de-identified CT pulmonary angiograms from Stanford AIMI's INSPECT dataset. For each scan,
+the viewer shows 36 downsampled axial slices, an aortic segmentation overlay, a 3D model and diameter measurements.
+We created the names, dates, medical record numbers and EHR histories for the three fictional scenarios. [Data details](DATA.md)
 
 ## Limits
 
