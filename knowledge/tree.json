@@ -1,6 +1,6 @@
 {
   "name": "Incidental thoracic aortic finding: demo tree",
-  "version": "demo-1.2",
+  "version": "demo-1.3",
   "description": "CT measurements and chart evidence guide a draft plan for clinician review.",
   "disclaimer": "Simplified demonstration tree. Thresholds, bindings and guideline links are a draft for clinician review, not clinical advice.",
   "guideline_source": {
@@ -82,6 +82,9 @@
      "rule": {"mode": "all", "conditions": [{"node": "S2.bav", "op": "yes"}, {"node": "S3.root_asc_dilated", "op": "yes"}]}},
     {"id": "S3.bp_above_target", "stage": 3, "label": "Blood pressure above target (SBP ≥ 130)?", "type": "question",
      "rule": {"mode": "all", "conditions": [{"node": "S2.sbp", "op": ">=", "value": 130}], "any_of": [{"node": "S3.root_asc_dilated", "op": "yes"}, {"node": "S3.arch_desc_dilated", "op": "yes"}]}},
+    {"id": "S3.no_abnormality", "stage": 3, "label": "No abnormality", "type": "question",
+     "rule": {"mode": "all", "conditions": [{"node": "S1.root", "op": ">", "value": 0}, {"node": "S1.ascending", "op": ">", "value": 0}, {"node": "S1.arch", "op": ">", "value": 0}, {"node": "S1.descending", "op": ">", "value": 0}, {"node": "S3.root_asc_dilated", "op": "no"}, {"node": "S3.arch_desc_dilated", "op": "no"}]},
+     "note": "All four thoracic aortic segments have measured diameters below their dilation thresholds on this CT."},
     {"id": "S4.order_tte", "stage": 4, "label": "Request echocardiography to assess the aortic valve", "short": "echocardiography for aortic valve assessment", "type": "action", "kind": "order",
      "rule": {"mode": "all", "conditions": [{"node": "S3.root_asc_dilated", "op": "yes"}, {"node": "S2.prior_tte", "op": "no"}, {"node": "S2.echo_bav", "op": "no"}]},
      "guideline": [{"id": "ACCAHA22-075", "section": "6.4.3.1", "cor": "1", "loe": "C-LD", "text": "In patients with a dilated thoracic aorta, a TTE is recommended at the time of diagnosis to assess aortic valve anatomy, aortic valve function, and thoracic aortic diameters."}],
@@ -117,6 +120,9 @@
      "note": "The thoracic aneurysm and documented family history raise concern for aneurysm or dilation elsewhere. The specialist can review the affected vascular beds in the family and decide whether to image the cervical arteries."},
     {"id": "S4.image_abdomen", "stage": 4, "label": "Consider abdominal imaging (abdominal aorta)", "report_lead": "Given the family history, discuss imaging of the", "short": "abdominal aorta", "type": "action", "kind": "review",
      "rule": {"mode": "all", "conditions": [{"node": "S3.root_asc_aneurysm", "op": "yes"}, {"node": "S2.family_history", "op": "yes"}]},
-     "note": "The thoracic aneurysm and documented family history raise concern for aneurysm or dilation elsewhere. The specialist can review the affected vascular beds in the family and decide whether to image the abdominal aorta."}
+     "note": "The thoracic aneurysm and documented family history raise concern for aneurysm or dilation elsewhere. The specialist can review the affected vascular beds in the family and decide whether to image the abdominal aorta."},
+    {"id": "S4.no_flag", "stage": 4, "label": "No flag", "type": "action", "kind": "result",
+     "rule": {"mode": "all", "conditions": [{"node": "S3.no_abnormality", "op": "yes"}, {"node": "S4.specialist_followup", "op": "no"}]},
+     "note": "Record the normal aortic result. This closes the incidental finding review without an imaging order or referral."}
   ]
 }

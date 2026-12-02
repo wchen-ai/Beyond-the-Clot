@@ -105,9 +105,29 @@ class DemoCases(unittest.TestCase):
 
     def test_shipped_tree(self):
         self.assertEqual(T.validate(self.tree), [])
-        self.assertEqual([len(T.nodes_of(self.tree, s)) for s in (1, 2, 3, 4)], [4, 12, 8, 11])
+        self.assertEqual([len(T.nodes_of(self.tree, s)) for s in (1, 2, 3, 4)], [4, 12, 9, 12])
         for n in T.nodes_of(self.tree, 4):
-            self.assertIn(n["kind"], ("order", "referral", "review", "routing"))
+            self.assertIn(n["kind"], ("order", "referral", "review", "routing", "result"))
+
+    def test_normal_path_selects_one_question_and_one_reporting_action(self):
+        meta, regions, events = load_case(paths.DEMO / "normal")
+        plan = build_plan(self.tree, meta, regions, events)
+        self.assertEqual([n["id"] for n in plan["stage_3"] if n["value"]], ["S3.no_abnormality"])
+        self.assertEqual([n["id"] for n in plan["stage_4"] if n["value"]], ["S4.no_flag"])
+        self.assertEqual(plan["suggested_actions"], [])
+        self.assertIn("Result: No flag", to_markdown(plan))
+        for node, threshold in [("S1.root", 40), ("S1.ascending", 40), ("S1.arch", 35), ("S1.descending", 35)]:
+            for diameter in [None, 0, threshold]:
+                with self.subTest(node=node, diameter=diameter):
+                    r = T.run(self.tree, regions, events, meta["study"]["datetime"], {node: diameter})
+                    self.assertFalse(r["results"]["S3.no_abnormality"]["value"])
+                    self.assertFalse(r["results"]["S4.no_flag"]["value"])
+                    if diameter != threshold:
+                        self.assertIsNone(r["summary"]["study_class"])
+                        self.assertIn("incomplete", r["summary"]["sentence"][0])
+        risk = T.run(self.tree, regions, events, meta["study"]["datetime"], {"S2.family_history": True})
+        self.assertTrue(risk["results"]["S3.no_abnormality"]["value"])
+        self.assertFalse(risk["results"]["S4.no_flag"]["value"])
 
     def test_suggested_actions(self):
         for case, expected in self.EXPECTED.items():

@@ -4,12 +4,14 @@
 
 - Patient: Patient B, Female, age 32.5 (fictitious scenario)
 - Study: CT Angiogram Chest, PE Protocol, 2018-08-20T17:58
-- Tree: Incidental thoracic aortic finding: demo tree (demo-1.2)
+- Tree: Incidental thoracic aortic finding: demo tree (demo-1.3)
 - EHR: 10 of 11 rows are before the CT
 
 ## Summary
 
 No thoracic aortic dilation (aortic root 23.8 mm, ascending aorta 22.6 mm, aortic arch 19.3 mm, descending aorta 16.2 mm). No aortic follow-up suggested.
+
+**Result: No flag.**
 
 ## Suggested follow-up
 
@@ -70,3 +72,4 @@ Arrange specialist aortic follow-up: no
 | Risk factor for heritable aortic disease? | no | ANY (either site where indicated): ✗ Aneurysm before age 60: no; ✗ Documented family history of aortic aneurysm: not found; ✗ Marfan or Ehlers-Danlos syndrome: not found |
 | Bicuspid valve with a dilated aorta? | no | ALL (either site where indicated): ✗ Bicuspid aortic valve: not found; ✗ Root or ascending aorta dilated (≥ 40 mm): no |
 | Blood pressure above target (SBP ≥ 130)? | no | ALL (either site where indicated): ✗ Systolic blood pressure 118 mmHg (needs >= 130); ✗ Either site · Root or ascending aorta dilated (≥ 40 mm): no; ✗ Either site · Arch or descending aorta dilated (≥ 35 mm): no |
+| No abnormality | yes | ALL (either site where indicated): ✓ Aortic root diameter 23.8 mm (needs > 0); ✓ Ascending aorta diameter 22.6 mm (needs > 0); ✓ Aortic arch diameter 19.3 mm (needs > 0); ✓ Descending aorta diameter 16.2 mm (needs > 0); ✓ Root or ascending aorta dilated (≥ 40 mm): no; ✓ Arch or descending aorta dilated (≥ 35 mm): no |

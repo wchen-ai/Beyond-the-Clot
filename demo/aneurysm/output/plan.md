@@ -4,7 +4,7 @@
 
 - Patient: Patient A, Male, age 38.4 (fictitious scenario)
 - Study: CT Angiogram Chest, PE Protocol, 2018-04-09T09:00
-- Tree: Incidental thoracic aortic finding: demo tree (demo-1.2)
+- Tree: Incidental thoracic aortic finding: demo tree (demo-1.3)
 - EHR: 18 of 19 rows are before the CT
 
 ## Summary
@@ -103,3 +103,4 @@ Arrange specialist aortic follow-up: yes
 | Risk factor for heritable aortic disease? | yes | ANY (either site where indicated): ✓ Aneurysm before age 60: yes; ✓ Documented family history of aortic aneurysm: yes; ✗ Marfan or Ehlers-Danlos syndrome: not found |
 | Bicuspid valve with a dilated aorta? | yes | ALL (either site where indicated): ✓ Bicuspid aortic valve: yes; ✓ Root or ascending aorta dilated (≥ 40 mm): yes |
 | Blood pressure above target (SBP ≥ 130)? | yes | ALL (either site where indicated): ✓ Systolic blood pressure 165 mmHg (needs >= 130); ✓ Either site · Root or ascending aorta dilated (≥ 40 mm): yes; ✗ Either site · Arch or descending aorta dilated (≥ 35 mm): no |
+| No abnormality | no | ALL (either site where indicated): ✓ Aortic root diameter 45.8 mm (needs > 0); ✓ Ascending aorta diameter 32.4 mm (needs > 0); ✓ Aortic arch diameter 29.8 mm (needs > 0); ✓ Descending aorta diameter 28.5 mm (needs > 0); ✗ Root or ascending aorta dilated (≥ 40 mm): yes; ✓ Arch or descending aorta dilated (≥ 35 mm): no |

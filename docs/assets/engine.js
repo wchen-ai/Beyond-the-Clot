@@ -185,7 +185,7 @@
         if (cls !== 'normal') abnormal.push(REGION_NAME[region] + ' ' + cls + ' (' + v.value.toFixed(1) + ' mm)');
       }
     });
-    var actions = nodesOf(tree, 4, 4).filter(function (n) { return n.kind !== 'routing' && results[n.id].value; }).map(function (n) { return n.id; });
+    var actions = nodesOf(tree, 4, 4).filter(function (n) { return n.kind !== 'routing' && n.kind !== 'result' && results[n.id].value; }).map(function (n) { return n.id; });
     var support = {}, seen = {};
     function walk(i) {
       if (seen[i] || !results[i]) return;
@@ -216,12 +216,16 @@
       var f = join(abnormal);
       plain = f.charAt(0).toUpperCase() + f.slice(1) + '.' + (history.length ? ' Relevant history: ' + history.join(', ') + '.' : '');
       emph = planText || 'No new order or referral suggested.';
+    } else if (results['S3.no_abnormality'] && !results['S3.no_abnormality'].value) {
+      plain = 'Thoracic aortic assessment is incomplete.';
+      emph = planText || 'Review the aortic measurements.';
     } else {
       plain = regions.length ? 'No thoracic aortic dilation (' + regions.map(function (r) { return r.name + ' ' + r.diameter_mm.toFixed(1) + ' mm'; }).join(', ') + ').' : 'No aortic measurement available.';
       emph = planText || 'No aortic follow-up suggested.';
     }
     var order = { normal: 0, dilation: 1, aneurysm: 2 }, study = null;
     regions.forEach(function (r) { if (study === null || order[r.class] > order[study]) study = r.class; });
+    if (study === 'normal' && results['S3.no_abnormality'] && !results['S3.no_abnormality'].value) study = null;
     return { regions: regions, study_class: study, findings: abnormal, history: history, actions: actions, sentence: [plain, emph] };
   }
   function run(tree, cs, overrides) {

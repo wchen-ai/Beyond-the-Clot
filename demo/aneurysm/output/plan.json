@@ -18,7 +18,7 @@
  },
  "tree": {
   "name": "Incidental thoracic aortic finding: demo tree",
-  "version": "demo-1.2"
+  "version": "demo-1.3"
  },
  "ehr_rows": 19,
  "ehr_rows_before_ct": 18,
@@ -446,6 +446,62 @@
      "met": false,
      "alternative": true,
      "text": "Either site · Arch or descending aorta dilated (≥ 35 mm): no"
+    }
+   ]
+  },
+  {
+   "id": "S3.no_abnormality",
+   "label": "No abnormality",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S1.root",
+     "op": ">",
+     "value": 0,
+     "actual": 45.81,
+     "met": true,
+     "text": "Aortic root diameter 45.8 mm (needs > 0)"
+    },
+    {
+     "node": "S1.ascending",
+     "op": ">",
+     "value": 0,
+     "actual": 32.42,
+     "met": true,
+     "text": "Ascending aorta diameter 32.4 mm (needs > 0)"
+    },
+    {
+     "node": "S1.arch",
+     "op": ">",
+     "value": 0,
+     "actual": 29.78,
+     "met": true,
+     "text": "Aortic arch diameter 29.8 mm (needs > 0)"
+    },
+    {
+     "node": "S1.descending",
+     "op": ">",
+     "value": 0,
+     "actual": 28.46,
+     "met": true,
+     "text": "Descending aorta diameter 28.5 mm (needs > 0)"
+    },
+    {
+     "node": "S3.root_asc_dilated",
+     "op": "no",
+     "value": null,
+     "actual": true,
+     "met": false,
+     "text": "Root or ascending aorta dilated (≥ 40 mm): yes"
+    },
+    {
+     "node": "S3.arch_desc_dilated",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Arch or descending aorta dilated (≥ 35 mm): no"
     }
    ]
   }
@@ -887,6 +943,38 @@
     "Documented family history of aortic aneurysm: yes"
    ],
    "missing": []
+  },
+  {
+   "id": "S4.no_flag",
+   "label": "No flag",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.no_abnormality",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "No abnormality: no"
+    },
+    {
+     "node": "S4.specialist_followup",
+     "op": "no",
+     "value": null,
+     "actual": true,
+     "met": false,
+     "text": "Arrange specialist aortic follow-up: yes"
+    }
+   ],
+   "kind": "result",
+   "guideline": [],
+   "note": "Record the normal aortic result. This closes the incidental finding review without an imaging order or referral.",
+   "because": [],
+   "missing": [
+    "No abnormality: no",
+    "Arrange specialist aortic follow-up: yes"
+   ]
   }
  ],
  "summary": {

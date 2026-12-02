@@ -88,6 +88,8 @@ and the short names of the suggested actions.
 
 ### Design rule for Stage 4
 
+Patient B’s four measured diameters select **No abnormality** in Stage 3. With specialist follow-up inactive, Stage 4 selects **No flag**. The reasoning page shows these two nodes by default and offers the full tree for inspection. The normal result can be sent to the report without creating a follow-up task.
+
 Stage 4 shows surveillance, referrals, specialist routing and management considerations. The routing decision explains who should coordinate care. The report includes the specific referrals and follow-up. The head, neck and abdominal imaging entries are separate specialist-review options for a patient with an aneurysm and documented family history.
 
 ## Stage 3 and 4: LLM-based reasoning

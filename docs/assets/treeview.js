@@ -101,10 +101,14 @@ TreeView.describe = function (tree, n, run) {
     return { cls: v.found ? 'on' : 'off', val: '<span>' + esc(text) + '</span>' + extra + (v.what_if ? ' <span class="wi">WHAT-IF</span>' : '') };
   }
   var r = run.results[n.id] || { value: false };
+  if (n.kind === 'result') return TreeView.resultCard(r.value);
   if (r.mode === 'manual') return { cls: 'off', val: '<span class="chip no">unselected · clinician discretion</span>' };
   if (n.kind === 'routing') return { cls: r.value ? 'on' : 'off', val: '<span class="chip ' + (r.value ? 'yes' : 'no') + '">' + (r.value ? 'indicated' : 'not indicated') + '</span>' };
   if (n.stage === 3) return { cls: r.value ? 'on' : 'off', val: '<span class="chip ' + (r.value ? 'yes' : 'no') + '">' + (r.value ? 'yes' : 'no') + '</span>' };
   return { cls: r.value ? 'on' : 'off', val: r.value ? '<span class="chip warn">suggested</span>' : '<span class="chip no">not suggested</span>' };
+};
+TreeView.resultCard = function (selected) {
+  return { cls: selected ? 'on outcome' : 'off', val: selected ? '<span class="chip yes">Selected</span>' : '<span class="chip no">Unselected</span>' };
 };
 /* Lines: met conditions in colour, the rest dashed. */
 TreeView.edgeClass = function (run) {

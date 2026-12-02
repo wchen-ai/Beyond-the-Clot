@@ -242,7 +242,7 @@ def summarize(tree, values, results):
                             "class": cls})
             if cls != "normal":
                 abnormal.append(f"{REGION_NAME[region]} {cls} ({v['value']:.1f} mm)")
-    actions = [n["id"] for n in nodes_of(tree, 4) if n.get("kind") != "routing" and results[n["id"]]["value"]]
+    actions = [n["id"] for n in nodes_of(tree, 4) if n.get("kind") not in ("routing", "result") and results[n["id"]]["value"]]
 
     support, seen = set(), set()
 
@@ -281,12 +281,17 @@ def summarize(tree, values, results):
         found = _join(abnormal)
         plain = found[0].upper() + found[1:] + "." + (f" Relevant history: {', '.join(history)}." if history else "")
         emph = plan_text or "No new order or referral suggested."
+    elif "S3.no_abnormality" in results and not results["S3.no_abnormality"]["value"]:
+        plain = "Thoracic aortic assessment is incomplete."
+        emph = plan_text or "Review the aortic measurements."
     else:
         plain = ("No thoracic aortic dilation (" + ", ".join(f"{r['name']} {r['diameter_mm']:.1f} mm" for r in regions)
                  + ")." if regions else "No aortic measurement available.")
         emph = plan_text or "No aortic follow-up suggested."
     order = {"normal": 0, "dilation": 1, "aneurysm": 2}
     study = max((r["class"] for r in regions), key=order.get, default=None)
+    if study == "normal" and "S3.no_abnormality" in results and not results["S3.no_abnormality"]["value"]:
+        study = None
     return {"regions": regions, "study_class": study, "findings": abnormal, "history": history, "actions": actions,
             "sentence": [plain, emph]}
 

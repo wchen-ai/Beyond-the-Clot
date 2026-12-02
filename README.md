@@ -11,7 +11,7 @@ From a chest CT to a follow-up plan for an incidental thoracic aortic finding, i
 
 The output is a **draft for clinician review**. The EHR and follow-up dashboard simulate a clinical workflow. The demo runs in the browser without connecting to Epic.
 
-This is the RSNA hackathon version: a small, readable tree (4 + 12 + 8 + 11 nodes) and two scenario cases
+This is the RSNA hackathon version: a small, readable tree (4 + 12 + 9 + 12 nodes) and two scenario cases
 (Patient A with a root aneurysm and Patient B with normal aortic measurements). It is a demonstration, not a clinical product.
 
 ## Live demo
@@ -50,7 +50,7 @@ Each case gets `output/plan.json` and `output/plan.md`. For the aneurysm case th
 | Case | Measured (root / ascending / arch / descending, mm) | Suggested |
 |---|---|---|
 | Patient A · `aneurysm` | 45.8 / 32.4 / 29.8 / 28.5 | aortic imaging in 6–12 months, cardiology and genetics referrals, blood pressure review, and consideration of head, neck and abdominal vascular imaging |
-| Patient B · `normal` | 23.8 / 22.6 / 19.3 / 16.2 | nothing |
+| Patient B · `normal` | 23.8 / 22.6 / 19.3 / 16.2 | **No abnormality → No flag**. The normal result can be sent to the report. |
 
 One case, your own tree, or the LLM:
 

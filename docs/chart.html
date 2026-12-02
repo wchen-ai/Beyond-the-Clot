@@ -531,7 +531,7 @@ function buildImaging() {
   lab.innerHTML = w ? '<span>' + w.m.class + '</span>' + w.g.name + ' &nbsp;' + w.m.diameter_mm.toFixed(1) + ' mm' : '<span>Normal</span>All four regions';
   // suggestion popup
   const sum = s.r.summary, ids = P2P.byId(TREE);
-  const noFlag = sum.regions.length === REG.length && sum.study_class === 'normal' && !sum.actions.length;
+  const noFlag = s.r.results['S4.no_flag']?.value ?? (sum.regions.length === REG.length && sum.study_class === 'normal' && !sum.actions.length);
   $('popup').classList.toggle('no-flag', noFlag);
   $('popIcon').textContent = noFlag ? '✓' : '!';
   $('sugBtn').textContent = noFlag ? 'Result' : 'Suggestions';

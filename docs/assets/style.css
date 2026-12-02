@@ -36,7 +36,7 @@ a { color: var(--blue); }
 .chip { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; background: var(--blue-l); color: var(--blue); white-space: nowrap; }
 .chip.order { background: var(--blue-l); color: var(--blue); }
 .chip.referral { background: var(--purple-l); color: var(--purple); }
-.chip.yes { background: var(--green-l); color: var(--green); }
+.chip.yes, .chip.result { background: var(--green-l); color: var(--green); }
 .chip.no { background: #EDEDED; color: var(--muted); }
 .chip.warn { background: var(--orange); color: #fff; }
 .chip.gold { background: var(--gold-l); color: #7A5600; border: 1px solid var(--gold); }
@@ -81,6 +81,8 @@ table.t td { padding: 6px 8px; border-bottom: 1px solid #E6E6E6; vertical-align:
 .node.s4 { flex-direction: column; align-items: flex-start; gap: 4px; }
 .node.s4 .val { max-width: 100%; flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; }
 .node.s4.on { border-left-color: var(--orange); background: #FFF6F1; }
+.node.s4.on.outcome { border-left-color: var(--green); background: var(--green-l); }
+.item.outcome { border-left-color: var(--green); }
 .node.s4.on .lab { font-weight: 700; }
 .node.pulse { animation: pulse .7s ease-out; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0,156,222,.55); } 100% { box-shadow: 0 0 0 12px rgba(0,156,222,0); } }

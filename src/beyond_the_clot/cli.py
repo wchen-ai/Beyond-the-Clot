@@ -105,8 +105,10 @@ def main(argv=None):
                 from .imaging.measure import measure_case     # needs numpy, scipy, scikit-image, nibabel
                 measure_case(d / "segmentation.nii.gz", d / "output", d.name)
             p = plan_case(d, tree)
-            print(f"{d.name}: {p['summary']['study_class']}; {len(p['suggested_actions'])} suggested: "
-                  + ", ".join(x["id"] for x in p["suggested_actions"]))
+            selected = [n["label"] for n in p["stage_4"] if n["kind"] == "result" and n["value"]]
+            followup = [a["id"] for a in p["suggested_actions"]]
+            details = selected + [f"{len(followup)} follow-up actions" + (": " + ", ".join(followup) if followup else "")]
+            print(f"{d.name}: {p['summary']['study_class']}; " + "; ".join(details))
     elif a.cmd == "check-tree":
         from .tree import nodes_of, validate
         tree = json.loads(a.tree.read_text(encoding="utf-8"))

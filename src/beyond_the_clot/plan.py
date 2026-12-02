@@ -63,9 +63,13 @@ def to_markdown(plan):
          f"- Study: {p['study'].get('description', 'CT')}, {p['study']['datetime']}",
          f"- Tree: {p['tree']['name']} ({p['tree']['version']})",
          f"- EHR: {p['ehr_rows_before_ct']} of {p['ehr_rows']} rows are before the CT", "",
-         "## Summary", "", " ".join(p["summary"]["sentence"]), "",
-         "## Suggested follow-up", ""]
-    fired = [a for a in p["stage_4"] if a["value"] and a["kind"] != "routing"]
+         "## Summary", "", " ".join(p["summary"]["sentence"]), ""]
+    for a in p["stage_4"]:
+        if a["kind"] == "result" and a["value"]:
+            L += [f"**Result: {a['label']}.**", ""]
+    L += ["## Suggested follow-up", ""]
+    followup = [a for a in p["stage_4"] if a["kind"] not in ("routing", "result")]
+    fired = [a for a in followup if a["value"]]
     if not fired:
         L.append("None.")
     for a in fired:
@@ -78,7 +82,7 @@ def to_markdown(plan):
             L.append(f"- Note: {a['note']}")
         L.append("")
     L += ["", "## Not suggested", ""]
-    rest = [a for a in p["stage_4"] if not a["value"] and a["kind"] != "routing"]
+    rest = [a for a in followup if not a["value"]]
     for a in rest:
         reason = a["note"] if a["mode"] == "manual" else "; ".join(a["missing"])
         L.append(f"- {a['label']}: {reason or 'no rule'}")

@@ -42,6 +42,7 @@
     <div class="grp"><span class="cap">Case</span><div class="seg" id="caseSeg"></div></div>
     <div class="grp"><span class="cap">Reasoning</span><div class="seg" id="modeSeg"><a data-m="tree">Tree-based</a><a data-m="llm">LLM-based</a></div></div>
     <button class="btn p" id="replay">&#9654; Replay</button>
+    <button class="btn" id="pathToggle" hidden>Show full tree</button>
     <div class="grow"></div>
     <div class="grp" id="treeInfo"></div>
   </div>
@@ -75,6 +76,7 @@ const qs = new URLSearchParams(location.search);
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const CASES = window.P2P_CASES.cases, SIM = (window.P2P_LLM_SIM || { cases: {} });
 const TREE = P2P.defaultTree(), IDS = P2P.byId(TREE);
+const normalPath = { ...TREE, nodes: TREE.nodes.filter(n => n.stage <= 2 || n.id === 'S3.no_abnormality' || n.id === 'S4.no_flag') };
 const ANIM = qs.get('anim') !== '0';
 
 /* ---------- state ---------- */
@@ -85,6 +87,7 @@ const whatIf = {}, llm = {};                 // per case: what-if values; LLM re
 const form = { provider: 'anthropic', model: { anthropic: 'claude-opus-5-5', openai: 'gpt-6.2-sol' }, busy: false, error: '', showPrompt: false };
 let apiKey = '';                              // lives in this variable only; never stored
 let run = null, revealed = new Set(), timers = [], playing = false;
+let displayedTree = null, showFullTree = false;
 const cs = () => CASES.filter(c => c.id === cur)[0];
 const hasWhatIf = () => Object.keys(whatIf[cur] || {}).length > 0;
 
@@ -115,6 +118,11 @@ function describe(n) {
     return { cls: a.answer === 'yes' ? 'on' : 'off', val: '<span class="chip ' + (a.answer === 'yes' ? 'yes' : a.answer === 'no' ? 'no' : 'gold') + '">' + esc(a.answer) + '</span>' + (agree ? '' : '<span class="llm diff">tree: ' + (t ? 'yes' : 'no') + '</span>') };
   }
   const rec = a.decision === 'recommend', agree = rec === t;
+  if (n.kind === 'result') {
+    const card = TreeView.resultCard(rec);
+    if (!agree) card.val += '<span class="llm diff">tree: ' + (t ? 'selected' : 'unselected') + '</span>';
+    return card;
+  }
   return { cls: rec ? 'on' : 'off', val: (rec ? '<span class="chip warn">recommend</span><span class="prio">' + esc(a.priority) + ' priority</span>' : '<span class="chip no">not now</span>') + (agree ? '' : '<span class="llm diff">tree: ' + (t ? 'suggested' : 'not suggested') + '</span>') };
 }
 function positive(n) {            // is this node "on" in the current mode
@@ -135,7 +143,11 @@ function compute() { run = P2P.run(TREE, cs(), whatIf[cur] || null); }
 function stop() { timers.forEach(clearTimeout); timers = []; playing = false; }
 function reveal(nodes, done) {
   let t = 0, last = 0;
-  nodes.forEach(n => { if (n.stage !== last && last) t += PAUSE; last = n.stage; t += STEP[n.stage];
+  nodes.forEach(n => {
+    if (!tv.card(n.id)) { revealed.add(n.id); return; }
+    if (n.stage !== last && last) t += PAUSE;
+    last = n.stage;
+    t += STEP[n.stage];
     timers.push(setTimeout(() => { revealed.add(n.id); tv.update(describe, edgeClass, selected); if (n.stage >= 3 ? positive(n) : true) tv.pulse(n.id); }, t)); });
   timers.push(setTimeout(() => { if (done) done(); refresh(); }, t + 200));
 }
@@ -188,9 +200,10 @@ function whyHTML(id) {
   return run.results[id].conditions.map(c => '<div class="cond ' + (c.met ? 'met' : 'unmet') + '"><i>' + (c.met ? '&#10003;' : '&#10007;') + '</i><span>' + (c.alternative ? 'Either site · ' : '') + esc(P2P.conditionText(TREE, c)) + '</span></div>').join('');
 }
 function resultTree() {
-  const sum = run.summary, acts = P2P.nodesOf(TREE, 4, 4).filter(n => n.kind !== 'routing');
+  const sum = run.summary, acts = P2P.nodesOf(TREE, 4, 4).filter(n => n.kind !== 'routing' && n.kind !== 'result');
   if (playing) return '<h3>Tree-based result</h3><div class="note"><span class="spin"></span> Reasoning along the tree: measurement, record, questions, actions…</div>';
   let h = '<h3>Tree-based result</h3><div class="sentence">' + esc(sum.sentence[0]) + ' <b>' + esc(sum.sentence[1]) + '</b></div>';
+  if (run.results['S4.no_flag']?.value) h += '<h3>Selected action</h3><div class="item outcome" data-id="S4.no_flag"><div class="ttl"><span class="chip yes">Selected</span> No flag</div></div>';
   if (hasWhatIf()) h += '<div class="warnbox">' + Object.keys(whatIf[cur]).length + ' what-if value(s) are set for this case. <a href="#" id="clearWI">Use the recorded values</a></div>';
   const on = acts.filter(n => run.results[n.id].value), off = acts.filter(n => !run.results[n.id].value);
   h += '<h3>Suggested (' + on.length + ')</h3>' + (on.length ? '' : '<div class="muted small">No order or referral is suggested.</div>');
@@ -227,8 +240,9 @@ function resultLLM() {
     h += '<h3>Actions</h3>';
     acts.slice().sort((a, b) => (b.decision === 'recommend') - (a.decision === 'recommend')).forEach(a => {
       const n = IDS[a.id], rec2 = a.decision === 'recommend', same = ag[a.id] && ag[a.id].agree;
-      h += '<div class="item' + (rec2 ? '' : ' off') + '" data-id="' + esc(a.id) + '"><div class="ttl"><span class="chip ' + (rec2 ? esc(n.kind || 'order') : 'no') + '">' + esc(n.kind || 'action') + '</span>' + esc(n.label) + '</div>' +
-        '<div class="why">' + (rec2 ? '<span class="prio">' + esc(a.priority) + ' priority</span> &middot; ' : '') + esc(a.reason) + (same ? '' : ' <span class="chip warn">differs from the tree</span>') + '</div></div>';
+      const outcome = n.kind === 'result';
+      h += '<div class="item' + (rec2 ? (outcome ? ' outcome' : '') : ' off') + '" data-id="' + esc(a.id) + '"><div class="ttl"><span class="chip ' + (rec2 ? esc(n.kind || 'order') : 'no') + '">' + (outcome && rec2 ? 'Selected' : esc(n.kind || 'action')) + '</span>' + esc(n.label) + '</div>' +
+        '<div class="why">' + (rec2 && !outcome ? '<span class="prio">' + esc(a.priority) + ' priority</span> &middot; ' : '') + esc(a.reason) + (same ? '' : ' <span class="chip warn">differs from the tree</span>') + '</div></div>';
     });
   }
   return h;
@@ -260,7 +274,11 @@ function nodePane() {
     return h;
   }
   const r = run.results[n.id], a = mode === 'llm' ? llmAnswer(n) : null;
-  if (a) h += '<h3>' + (llm[cur].rec.source === 'simulation' ? 'Simulated answer' : 'LLM answer') + '</h3><div class="sentence"><b>' + esc(a.answer || (a.decision === 'recommend' ? 'recommend, ' + a.priority + ' priority' : 'not now')) + '</b>. ' + esc(a.reason) + '</div>';
+  if (a) {
+    const answer = n.kind === 'result' ? (a.decision === 'recommend' ? 'Selected' : 'Unselected')
+      : a.answer || (a.decision === 'recommend' ? 'recommend, ' + a.priority + ' priority' : 'not now');
+    h += '<h3>' + (llm[cur].rec.source === 'simulation' ? 'Simulated answer' : 'LLM answer') + '</h3><div class="sentence"><b>' + esc(answer) + '</b>. ' + esc(a.reason) + '</div>';
+  }
   h += '<h3>Tree rule: ' + (r.value ? (n.stage === 3 ? 'yes' : 'suggested') : (n.stage === 3 ? 'no' : 'not suggested')) + '</h3><div class="small muted" style="margin-bottom:4px">' + (r.mode === 'manual' ? 'Clinician discretion. This option starts unselected.' : n.rule.any_of ? 'Requires the listed conditions and at least one of the two sites.' : r.conditions.length ? (r.mode === 'any' ? 'True when ANY of these is met' : 'True when ALL of these are met') : 'No automatic selection criterion.') + '</div>';
   h += r.conditions.map(c => '<div class="cond ' + (c.met ? 'met' : 'unmet') + '"><i>' + (c.met ? '&#10003;' : '&#10007;') + '</i><span><a data-go="' + esc(c.node) + '">' + (c.alternative ? 'Either site · ' : '') + esc(P2P.conditionText(TREE, c)) + '</a></span></div>').join('');
   if ((n.guideline || []).length) {
@@ -278,6 +296,13 @@ function setWhatIf(id, val) { whatIf[cur] = whatIf[cur] || {}; if (val === undef
 function keepForm() { const k = $('key'), m = $('model'); if (k) apiKey = k.value; if (m) form.model[form.provider] = m.value; }
 function refresh() {
   keepForm();
+  const answers = mode === 'llm' && llm[cur] ? llm[cur].agreement : null;
+  const normal = run.results['S4.no_flag']?.value && (!answers || (Object.keys(answers).length === P2P.nodesOf(TREE, 3, 4).length && Object.values(answers).every(a => a.agree)));
+  if (normal && selected && !normalPath.nodes.some(n => n.id === selected)) showFullTree = true;
+  const graph = normal && !showFullTree ? normalPath : TREE;
+  if (graph !== displayedTree) { tv.render(graph); displayedTree = graph; }
+  $('pathToggle').hidden = !normal;
+  $('pathToggle').textContent = showFullTree ? 'Show normal path' : 'Show full tree';
   const c = cs(), p = c.patient, before = c.ehr.filter(e => e.time < c.study.datetime).length;
   $('caseSeg').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.c === cur));
   $('modeSeg').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.m === mode));
@@ -309,9 +334,10 @@ function wireNode() {
 
 /* ---------- setup ---------- */
 CASES.forEach(c => { const a = document.createElement('a'); a.className = 'casebtn'; a.dataset.c = c.id; a.innerHTML = esc(c.patient.tab) + ' <small>' + esc(c.study_class.charAt(0).toUpperCase() + c.study_class.slice(1)) + '</small>';
-  a.addEventListener('click', () => { if (form.busy) return; cur = c.id; form.error = ''; play(); }); $('caseSeg').appendChild(a); });
+  a.addEventListener('click', () => { if (form.busy) return; cur = c.id; selected = null; sideTab = 'result'; showFullTree = false; form.error = ''; play(); }); $('caseSeg').appendChild(a); });
 $('modeSeg').querySelectorAll('a').forEach(a => a.addEventListener('click', () => { if (form.busy) return; mode = a.dataset.m; sideTab = 'result'; selected = null; play(); }));
 $('replay').addEventListener('click', () => { if (!form.busy) play(); });
+$('pathToggle').addEventListener('click', () => { showFullTree = !showFullTree; selected = null; sideTab = 'result'; refresh(); });
 $('tabResult').addEventListener('click', () => { sideTab = 'result'; selected = null; refresh(); });
 $('tabNode').addEventListener('click', () => { sideTab = 'node'; refresh(); });
 $('area').addEventListener('click', () => { if (selected) { selected = null; sideTab = 'result'; refresh(); } });
@@ -319,7 +345,6 @@ const counts = [1, 2, 3, 4].map(st => P2P.nodesOf(TREE, st, st).length);
 $('treeInfo').innerHTML = '<span class="small">Tree <b>' + esc(TREE.version || 'custom') + '</b> &middot; ' + counts.join(' / ') + ' nodes</span>';
 const problems = P2P.validate(TREE);
 if (problems.length) $('problems').innerHTML = '<div class="errbox"><b>The tree has ' + problems.length + ' problem(s):</b> ' + problems.map(esc).join('; ') + '</div>';
-tv.render(TREE);
 compute();
 if (qs.get('sim') === '1' && SIM.cases[cur] && SIM.cases[cur].output) { mode = 'llm'; llm[cur] = { rec: SIM.cases[cur], source: 'saved', agreement: P2P.compare(TREE, run.results, SIM.cases[cur].output) }; }
 play();
