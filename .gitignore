@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+# local CT volumes and DICOM are not part of the repo
+*.dcm
+demo/*/ct.nii.gz
+demo/*/dicom/
+# never commit credentials
+.env
+*.key
+.llm_keys

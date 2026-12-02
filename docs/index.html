@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<!--
+  Pixels to Plan live demo, page 1: an EHR-style chart. Pick a patient, press "Read CT", and the page plays the
+  result of the pipeline: segmentation, four aortic diameters, EHR context and the suggested orders and referrals.
+  The suggestion is computed here, in the browser, by assets/engine.js from the tree in data/tree.js.
+  URL options: ?case=aneurysm|dilation|normal  &run=1 (start the read)  &done=1 (show the finished read)
+               &view=imaging|chart|dash  &sent=1 (after "Send to report")  &t=seconds (freeze the read at a time)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixels to Plan | chart demo</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { display: flex; flex-direction: column; min-width: 1180px; overflow: hidden; }
+  .search { margin: 0 auto; width: 300px; height: 26px; border-radius: 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); display: flex; align-items: center; padding: 0 12px; font-size: 12px; }
+  .toolbar2 { background: var(--blue); color: #fff; height: 24px; display: flex; align-items: center; gap: 18px; padding: 0 14px; font-size: 11.5px; flex: none; }
+  .toolbar2 span::before { content: "\25A0"; color: var(--cyan); font-size: 7px; margin-right: 6px; vertical-align: 1px; }
+  .pttabs { background: #EFEFEF; border-bottom: 1px solid var(--blue-m); height: 30px; display: flex; align-items: flex-end; gap: 3px; padding: 0 12px; flex: none; }
+  .pttab { background: #E2E2E2; border: 1px solid var(--line); border-bottom: 0; border-radius: 5px 5px 0 0; padding: 5px 12px; font-size: 12px; color: var(--muted); cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  .pttab.on { background: #fff; color: #000; font-weight: 600; box-shadow: inset 0 3px 0 var(--cyan); }
+  .pttab i { width: 8px; height: 8px; border-radius: 50%; background: #BDBDBD; }
+  .pttab i.flag { background: var(--orange); } .pttab i.ok { background: var(--green); }
+  .pttab b { font-weight: 400; color: var(--muted); }
+
+  .frame { flex: 1; display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 0; }
+  .banner { background: #fff; border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 13px 70px; }
+  .ptavatar { width: 58px; height: 58px; border-radius: 50%; background: var(--blue-l); color: var(--blue); font-size: 22px; display: grid; place-items: center; box-shadow: 0 0 0 1px var(--blue-m); margin: 0 auto; }
+  .bed { margin: 10px 0 8px; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; text-align: center; padding: 4px; border-radius: 3px; }
+  .ptname { text-align: center; font-size: 19px; font-weight: 600; line-height: 1.15; margin: 6px 0; }
+  .ptsub { text-align: center; font-size: 13.5px; }
+  .ptmrn { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .rule { border-top: 1px solid var(--line); margin: 11px 0 9px; }
+  .lbl { font-size: 10.5px; font-weight: 700; color: var(--blue); letter-spacing: .05em; margin: 0 0 6px; }
+  .k { display: inline-block; padding: 1px 5px; margin: 0 -2px 0 1px; border-radius: 4px; transition: background .4s, box-shadow .4s; }
+  .fact { display: block; font-size: 12.5px; line-height: 1.3; margin: 0 -6px 3px; padding: 3px 6px; border-radius: 4px; transition: background .4s, box-shadow .4s; }
+  .fact b { font-weight: 600; } .fact small { color: var(--muted); font-size: 11px; }
+  .lit { background: rgba(255,200,69,.55); box-shadow: 0 0 0 1.5px rgba(255,200,69,.95); }
+  .alertchip { margin-top: 12px; background: var(--gold-l); border: 1px solid var(--gold); border-radius: 4px; padding: 6px 8px; font-size: 12px; cursor: pointer; }
+  .alertchip b { color: var(--navy); }
+  .alertchip.ok { background: var(--green-l); border-color: #9AD0B2; }
+
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .acts { display: flex; gap: 4px; padding: 7px 14px 0; background: var(--bg); flex: none; align-items: flex-end; }
+  .act { background: #fff; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0; padding: 0 13px; height: 31px; font-size: 12.5px; color: #333; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+  .act i { width: 15px; height: 15px; border-radius: 50%; background: var(--blue); }
+  .act.on { font-weight: 700; color: #000; box-shadow: inset 0 3px 0 var(--cyan); } .act.on i { background: var(--cyan); }
+  .act.link { margin-left: auto; background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 700; }
+  .act.link i { background: var(--gold); }
+  .pane { flex: 1; background: #fff; border-top: 1px solid var(--line); min-height: 0; position: relative; overflow: hidden; }
+  .view { position: absolute; inset: 0; padding: 0 18px 14px; overflow: auto; }
+  .phead { display: flex; align-items: flex-start; gap: 16px; height: 58px; }
+  .phead .sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; white-space: nowrap; }
+  .runbar { margin-left: auto; display: flex; align-items: center; gap: 10px; padding-top: 14px; }
+  .status { font-size: 12.5px; color: var(--navy); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+  .grid3 { display: grid; grid-template-columns: minmax(330px, min(560px, calc(100vh - 292px))) minmax(262px, 1fr) minmax(262px, 1.08fr); gap: 16px; align-items: stretch; }
+  .viewer { background: #00122E; border-radius: 6px; border-top: 4px solid var(--cyan); overflow: hidden; color: #fff; position: relative; }
+  #ctPanel { padding: 10px 12px 0; }
+  #ctWrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #000; border-radius: 4px; overflow: hidden; }
+  #ct { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #ctLab { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: rgba(0,0,0,.6); font-size: 12px; font-weight: 600; line-height: 24px; padding-left: 10px; }
+  #scan { position: absolute; left: 0; right: 0; height: 2px; background: var(--cyan); box-shadow: 0 0 14px 3px rgba(0,156,222,.8); opacity: 0; }
+  .ctl { height: 40px; display: flex; align-items: center; gap: 14px; font-size: 12px; }
+  .ctl input[type=range] { flex: 1; accent-color: var(--cyan); }
+  .ctl label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  .grp { font-weight: 700; color: var(--blue); font-size: 12.5px; letter-spacing: .03em; margin: 2px 0 10px; text-transform: uppercase; }
+  .mrow { display: flex; align-items: center; min-height: 66px; padding: 6px 12px; border: 1px solid #E6E6E6; border-left: 7px solid var(--c); border-radius: 4px; margin-bottom: 10px; background: #fff; }
+  .mrow .nm { font-size: 15.5px; flex: 1; line-height: 1.2; }
+  .mrow .nm small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .mrow .rt { text-align: right; }
+  .mrow .val { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-top: 3px; }
+  .tag.ok { color: var(--green); background: var(--green-l); } .tag.bad { color: #fff; background: var(--orange); }
+  .mrow.hot { background: #FFF1EA; border-color: #FFC2A8; border-left-color: var(--c); }
+  .empty { border: 1.5px dashed var(--blue-m); border-radius: 6px; padding: 18px 16px; color: var(--muted); font-size: 13px; line-height: 1.5; background: #FAFDFE; }
+  .empty b { color: var(--navy); display: block; margin-bottom: 4px; font-size: 14px; }
+  .mnote { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+
+  #glc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .vcap { position: absolute; left: 14px; top: 10px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.8); pointer-events: none; }
+  .vhint { position: absolute; left: 14px; bottom: 10px; font-size: 11px; color: rgba(255,255,255,.55); pointer-events: none; }
+  #lead { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #rootLab { position: absolute; left: 14px; top: 32px; padding: 6px 10px; border: 2px solid #A78BFA; border-radius: 8px; background: rgba(0,12,34,.9); font-size: 14px; font-weight: 700; white-space: nowrap; line-height: 1.25; pointer-events: none; }
+  #rootLab span { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #FF9A6B; }
+  #rootLab.ok { border-color: #5BD08F; } #rootLab.ok span { color: #7BE0A6; }
+  .legend { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: rgba(255,255,255,.85); pointer-events: none; }
+  .legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+
+  .sheet { background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.08); padding: 18px 22px; overflow: hidden; }
+  .gl { height: 9px; border-radius: 5px; background: #DCDCDC; margin-bottom: 10px; }
+  .gl.t { height: 15px; background: #C6C6C6; margin-bottom: 14px; } .gl.h { height: 11px; background: #BDBDBD; margin: 16px 0 12px; }
+  .imph { display: inline-block; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 2px 0 12px; padding-bottom: 5px; border-bottom: 3px solid var(--cyan); }
+  #insIn { font-size: 15px; line-height: 1.42; padding: 9px 12px; margin: 4px 0 14px; border-left: 4px solid var(--cyan); background: var(--blue-l); border-radius: 2px; }
+  b.em { font-weight: 700; color: var(--navy); background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-position: 0 92%; background-size: 100% 42%; }
+  .pending { color: var(--muted); font-style: italic; }
+
+  #popup { position: absolute; right: 18px; bottom: 14px; width: 440px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 36px rgba(1,48,123,.38), 0 0 0 1px rgba(1,48,123,.2); z-index: 5; transition: transform .45s cubic-bezier(.2,1.2,.4,1), opacity .25s; }
+  #popup.off { transform: translateY(46px); opacity: 0; pointer-events: none; }
+  .ph { background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; padding: 9px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--cyan); }
+  .ph .ic { width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: var(--navy); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .ph .x { margin-left: auto; opacity: .75; font-weight: 400; font-size: 15px; cursor: pointer; }
+  .pb { padding: 12px 16px 13px; }
+  .ptext { font-size: 14.5px; line-height: 1.42; }
+  .plist { margin: 10px 0 0; padding: 0; list-style: none; }
+  .plist li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #EDEDED; font-size: 12.5px; }
+  .plist .chip { min-width: 66px; text-align: center; }
+  .prow { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+  .prow .src { font-size: 10.5px; color: var(--muted); margin-right: auto; line-height: 1.3; }
+
+  .drow { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 12px; border-bottom: 1px solid #E6E6E6; }
+  .drow.live { cursor: pointer; } .drow.live:hover { background: #F0F9FD; }
+  .drow.me { background: var(--blue-l); border: 1px solid var(--blue-m); border-left: 5px solid var(--cyan); border-radius: 4px; }
+  .av { width: 32px; height: 32px; border-radius: 50%; background: #E3E3E3; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #777; }
+  .drow.live .av { background: #fff; color: var(--blue); box-shadow: 0 0 0 1px var(--blue-m); }
+  .mod { font-size: 12px; font-weight: 700; color: var(--navy); border: 1.5px solid var(--navy); border-radius: 4px; padding: 3px 7px; flex: none; background: #fff; }
+  .dname { width: 200px; font-weight: 600; } .dname small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+  .dfind { flex: 1; font-size: 12.5px; color: #333; }
+  .bul { flex: 1; display: flex; flex-direction: column; gap: 6px; } .bul i { height: 5px; border-radius: 3px; background: #D6D6D6; display: block; }
+  .pill { width: 178px; height: 28px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  tr.used td { background: var(--gold-l); }
+  .codechip { font-size: 10.5px; font-weight: 700; padding: 0 6px; border-radius: 3px; background: var(--blue-l); color: var(--blue); }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <a class="mark" href="index.html" title="Demo chart"><i></i>DEMO EHR</a>
+  <div class="ctx">EMERGENCY DEPARTMENT &ndash; ED MAIN &ndash; NORTHCOTT, JAMIE A.</div>
+  <div class="search">&#9906;&nbsp; Search (Ctrl+Space)</div>
+  <div class="right"><span>Print</span><span>Log Out</span><span class="badge-env">DEMO</span><div class="avatar" title="Fictitious user">JN</div></div>
+</div>
+<div class="toolbar2"><span>Reference</span><span>ED Chart</span><span>Care Plan</span><span>Handoff</span><span>Radiology</span></div>
+<div class="pttabs" id="pttabs"></div>
+
+<div class="frame">
+  <aside class="banner" id="banner"></aside>
+  <section class="main">
+    <nav class="acts" id="acts"></nav>
+    <div class="pane">
+
+      <div class="view" id="vImaging">
+        <div class="phead">
+          <div><h2 class="h2" id="stTitle"></h2><div class="sub" id="stSub"></div></div>
+          <div class="runbar">
+            <span class="status" id="runMsg"></span>
+            <div class="seg" id="seg"><a data-v="images" class="on">Images</a><a data-v="report">Report</a></div>
+            <button class="btn quiet" id="sugBtn" hidden>Suggestions</button>
+            <button class="btn quiet" id="resetBtn">Reset</button>
+            <button class="btn p" id="runBtn">&#9654; Read CT</button>
+          </div>
+        </div>
+        <div class="grid3">
+          <div id="leftCol">
+            <div class="viewer" id="ctPanel">
+              <div id="ctWrap"><canvas id="ct"></canvas><div id="scan"></div><div id="ctLab"></div></div>
+              <div class="ctl"><input type="range" id="slice" min="0" max="35" value="0"><label><input type="checkbox" id="mask"> Aorta mask</label></div>
+            </div>
+            <div class="sheet" id="rep" hidden>
+              <div class="gl t" style="width:48%"></div><div class="gl" style="width:72%"></div><div class="gl" style="width:55%"></div>
+              <div class="gl h" style="width:24%"></div>
+              <div class="gl" style="width:97%"></div><div class="gl" style="width:91%"></div><div class="gl" style="width:88%"></div><div class="gl" style="width:60%"></div>
+              <div style="height:14px"></div>
+              <div class="imph">Impression</div>
+              <div class="gl" style="width:95%"></div><div class="gl" style="width:68%"></div>
+              <div id="insIn"></div>
+              <div class="gl" style="width:90%"></div><div class="gl" style="width:47%"></div>
+            </div>
+          </div>
+          <div id="meas"></div>
+          <div class="viewer" id="v3d">
+            <canvas id="glc"></canvas>
+            <div class="vcap">3D rendering</div>
+            <svg id="lead"><line id="leadL" stroke="#A78BFA" stroke-width="2"/><circle id="leadD" r="4" fill="#A78BFA"/></svg>
+            <div id="rootLab"></div>
+            <div class="vhint">Drag to rotate</div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+        <div id="popup" class="off">
+          <div class="ph"><span class="ic">!</span><span>Incidental Finding Suggestions</span><span class="x" id="popX" title="Close">&#10005;</span></div>
+          <div class="pb">
+            <div class="ptext" id="popText"></div>
+            <ul class="plist" id="popList"></ul>
+            <div class="prow"><span class="src" id="popSrc"></span><a class="btn" id="whyBtn">See the reasoning</a><button class="btn p" id="sendBtn">Send to report</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="vChart" hidden></div>
+      <div class="view" id="vDash" hidden></div>
+    </div>
+  </section>
+</div>
+<div class="foot">Illustrative demo. The patients, names, IDs, dates and histories are invented. CT images come from the public INSPECT dataset. Not a real EHR, and not affiliated with any hospital or EHR vendor.</div>
+
+<script src="data/tree.js"></script>
+<script src="data/cases.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/aorta3d.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const CASES = window.P2P_CASES.cases;
+const LOADED = P2P.loadTree(), TREE = LOADED.tree;
+const REG = [
+  { key: 'sinus', part: 'root', name: 'Aortic root', sub: 'Sinuses of Valsalva', col: '#805AD5' },
+  { key: 'ascending', part: 'ascending', name: 'Ascending aorta', col: '#DD6B20' },
+  { key: 'arch', part: 'arch', name: 'Aortic arch', col: '#3182CE' },
+  { key: 'descending', part: 'descending', name: 'Descending aorta', col: '#48BB78' }
+];
+/* the read, in seconds */
+const K = { scan: [0.3, 2.4], ovl: [1.1, 1.9], rows: [2.9, 3.8, 4.6, 5.4], v3d: [3.2, 4.0], ehr: [6.3, 7.6], pop: 7.9, end: 8.6 };
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x, lin = (t, a, b) => clamp01((t - a) / (b - a));
+const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, eo = x => 1 - Math.pow(1 - x, 3);
+const eob = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const bump = (t, a, b) => Math.sin(Math.PI * lin(t, a, b)), lerp = (a, b, p) => a + (b - a) * p;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const fmtDate = s => { const p = s.slice(0, 10).split('-'); return p[1] + '/' + p[2] + '/' + p[0]; };
+const fmtDT = s => fmtDate(s) + (s.length > 10 ? ' ' + s.slice(11, 16) : '');
+
+/* ---------- per-case state ---------- */
+const S = {};
+CASES.forEach(cs => {
+  const r = P2P.run(TREE, cs, null);
+  const worst = REG.map(g => ({ g: g, m: cs.measurements[g.key] })).filter(x => x.m && x.m.class !== 'normal')
+    .sort((a, b) => (b.m.class === 'aneurysm') - (a.m.class === 'aneurysm') || b.m.diameter_mm - a.m.diameter_mm)[0] || null;
+  S[cs.id] = { cs: cs, r: r, worst: worst, phase: 'idle', t: 0, t0: 0, sent: false, typed: 0, view: 'images', popup: false, idx: 0, mask: false,
+               img: null, ovl: null, mesh: null, az: 50, drag: 0 };
+});
+let cur = S[qs.get('case')] ? qs.get('case') : CASES[0].id, tab = { chart: 'chart', dash: 'dash' }[qs.get('view')] || 'imaging';
+const st = () => S[cur];
+
+/* ---------- patient tabs, banner, activity tabs ---------- */
+function flagOf(s) { return s.phase !== 'done' ? '' : s.r.summary.findings.length ? 'flag' : 'ok'; }
+function renderPtTabs() {
+  $('pttabs').innerHTML = '';
+  CASES.forEach(cs => {
+    const d = document.createElement('div'); d.className = 'pttab' + (cs.id === cur ? ' on' : '');
+    d.innerHTML = '<i class="' + flagOf(S[cs.id]) + '"></i>' + esc(cs.patient.tab) + ' <b>&#10005;</b>';
+    d.addEventListener('click', () => select(cs.id)); $('pttabs').appendChild(d);
+  });
+}
+function keyOf(e) { return e.time + '|' + e.code; }
+function renderBanner() {
+  const s = st(), cs = s.cs, p = cs.patient, ev = cs.ehr, ct = cs.study.datetime, day = ct.slice(0, 10);
+  const before = ev.filter(e => e.time < ct);
+  const fact = (e, label, when) => '<span class="fact" data-k="' + esc(keyOf(e)) + '"><b>' + esc(label) + '</b> <small>' + when + '</small></span>';
+  const dx = before.filter(e => e.code.indexOf('ICD10CM/') === 0).map(e => fact(e, e.description, e.time.slice(0, 4))).join('');
+  const px = before.filter(e => e.code.indexOf('CPT4/') === 0).map(e => fact(e, e.description, e.time.slice(0, 10) === day ? 'today ' + e.time.slice(11, 16) : fmtDate(e.time))).join('');
+  const rx = before.filter(e => e.code.indexOf('RXNORM/') === 0).map(e => fact(e, e.description, e.time.slice(0, 4))).join('');
+  const last = code => before.filter(e => e.code === code).pop();
+  const sbp = last('LOINC/8480-6'), dbp = last('LOINC/8462-4'), hr = last('LOINC/8867-4');
+  const vit = (sbp ? '<span class="fact" data-k="' + esc(keyOf(sbp)) + '"><b>BP ' + sbp.value + (dbp ? '/' + dbp.value : '') + '</b> <small>mmHg</small></span>' : '') +
+    (hr ? '<span class="fact"><b>HR ' + hr.value + '</b> <small>/min</small></span>' : '');
+  $('banner').innerHTML =
+    '<div class="ptavatar">' + esc(p.initials) + '</div><div class="bed">' + esc(p.location) + '</div>' +
+    '<div class="ptname">' + esc(p.name).replace(/ (?=[^ ]+$)/, '<br>') + '</div>' +
+    '<div class="ptsub">' + esc(p.sex) + ', <span class="k" id="kAge">' + Math.floor(p.age) + ' y.o.</span></div>' +
+    '<div class="ptmrn">MRN ' + esc(p.mrn) + '</div>' +
+    '<div class="rule"></div><div class="lbl">CHIEF COMPLAINT</div><div style="font-size:12.5px">' + esc(p.chief_complaint) + '</div>' +
+    '<div class="rule"></div><div class="lbl">HISTORY</div>' + (dx || '<span class="muted small">No coded diagnosis</span>') +
+    (px ? '<div class="rule"></div><div class="lbl">TESTS</div>' + px : '') +
+    (rx ? '<div class="rule"></div><div class="lbl">MEDICATIONS</div>' + rx : '') +
+    '<div class="rule"></div><div class="lbl">VITALS</div>' + vit +
+    '<div class="alertchip" id="alert" hidden></div>';
+  $('alert').addEventListener('click', () => { setTab('imaging'); s.popup = true; paint(); });
+}
+function renderActs() {
+  const n = $('acts'); n.innerHTML = '';
+  [['chart', 'Chart Review'], ['imaging', 'Imaging'], ['dash', 'Incidental Dashboard']].forEach(d => {
+    const a = document.createElement('div'); a.className = 'act' + (d[0] === tab ? ' on' : ''); a.innerHTML = '<i></i>' + d[1];
+    a.addEventListener('click', () => setTab(d[0])); n.appendChild(a);
+  });
+  const l = document.createElement('a'); l.className = 'act link'; l.href = 'pipeline.html?case=' + cur; l.innerHTML = '<i></i>How it works: Stage 1 to 4 &rarr;'; n.appendChild(l);
+}
+function setTab(t) { tab = t; $('vImaging').hidden = t !== 'imaging'; $('vChart').hidden = t !== 'chart'; $('vDash').hidden = t !== 'dash'; renderActs(); if (t === 'chart') renderChart(); if (t === 'dash') renderDash(); }
+
+/* ---------- chart review: the EHR export ---------- */
+function usedKeys(s) { const u = {}; Object.keys(s.r.values).forEach(id => { const e = s.r.values[id].evidence; if (e) u[keyOf(e)] = id; }); return u; }
+function renderChart() {
+  const s = st(), cs = s.cs, used = s.phase === 'done' ? usedKeys(s) : {}, ids = P2P.byId(TREE);
+  const rows = cs.ehr.slice().sort((a, b) => a.time < b.time ? 1 : -1).map(e => {
+    const id = used[keyOf(e)], voc = e.code.split('/')[0];
+    return '<tr class="' + (id ? 'used' : '') + '"><td style="white-space:nowrap">' + fmtDT(e.time) + '</td><td><span class="codechip">' + esc(voc) + '</span></td><td>' + esc(e.code.split('/').slice(1).join('/')) +
+      '</td><td>' + esc(e.description) + '</td><td>' + esc(e.value) + ' <span class="muted">' + esc(e.unit) + '</span></td><td class="small">' + (id ? '&rarr; ' + esc(ids[id].label) : '') + '</td></tr>';
+  }).join('');
+  $('vChart').innerHTML = '<div class="phead"><div><h2 class="h2">Chart Review</h2><div class="sub">EHR export of this patient (ehr.csv): ' + cs.ehr.length + ' rows. ' +
+    (s.phase === 'done' ? 'Highlighted rows are the ones the tree used.' : 'Read the CT to see which rows the tree uses.') + '</div></div></div>' +
+    '<table class="t"><tr><th style="width:130px">Time</th><th style="width:90px">Vocabulary</th><th style="width:110px">Code</th><th>Description</th><th style="width:120px">Value</th><th style="width:230px">Used for</th></tr>' + rows + '</table>';
+}
+
+/* ---------- incidental dashboard ---------- */
+function statusOf(s) {
+  if (s.phase !== 'done') return { text: s.phase === 'running' ? 'Reading…' : 'CT not read yet', bg: '#EDEDED', fg: '#5F5F5F' };
+  if (!s.r.summary.actions.length) return { text: s.r.summary.findings.length ? 'Finding, no new order' : 'No aortic finding', bg: '#00873E', fg: '#fff' };
+  return s.sent ? { text: 'Sent to report', bg: '#FE5000', fg: '#fff' } : { text: 'Follow-up suggested', bg: '#FFD9C7', fg: '#8A2C00' };
+}
+function renderDash() {
+  let h = '<div class="phead"><div><h2 class="h2">Incidental Dashboard</h2><div class="sub">Incidental aortic findings on chest CT, and where each follow-up stands.</div></div></div>';
+  CASES.forEach(cs => {
+    const s = S[cs.id], stt = statusOf(s), f = s.phase === 'done' ? (s.r.summary.findings.join('; ') || 'No thoracic aortic dilation') : '';
+    h += '<div class="drow live' + (cs.id === cur ? ' me' : '') + '" data-id="' + cs.id + '"><div class="av">' + esc(cs.patient.initials) + '</div><div class="mod">CT</div>' +
+      '<div class="dname">' + esc(cs.patient.tab) + '<small>' + fmtDT(cs.study.datetime) + '</small></div><div class="dfind">' + esc(f) + (s.phase === 'done' && s.r.summary.actions.length ? ' <span class="muted">&middot; ' + s.r.summary.actions.length + ' suggested</span>' : '') + '</div>' +
+      '<div class="pill" style="background:' + stt.bg + ';color:' + stt.fg + '">' + stt.text + '</div></div>';
+  });
+  [[66, 46], [78, 52], [48, 72], [70, 42], [56, 66]].forEach(w => {
+    h += '<div class="drow"><div class="av"></div><div class="mod">CT</div><div class="bul"><i style="width:' + w[0] + '%"></i><i style="width:' + w[1] + '%"></i></div><div class="pill" style="background:#00873E;color:#fff">Order completed</div></div>';
+  });
+  $('vDash').innerHTML = h;
+  $('vDash').querySelectorAll('.drow.live').forEach(el => el.addEventListener('click', () => { select(el.dataset.id); setTab('imaging'); }));
+}
+
+/* ---------- imaging: static parts for the current case ---------- */
+let MROWS = [], viewer = null, viewerFor = null;
+function loadImages(s) {
+  if (s.img || !s.cs.ct) return;
+  s.img = new Image(); s.img.src = s.cs.ct.ct; s.ovl = new Image(); s.ovl.src = s.cs.ct.ovl;
+  s.img.onload = s.ovl.onload = () => { ctKey = ''; };
+}
+function loadMesh(s) {
+  if (s.mesh || !s.cs.mesh) return;
+  s.mesh = 'loading';
+  const el = document.createElement('script'); el.src = s.cs.mesh;
+  el.onload = () => { s.mesh = (window.P2P_MESH || {})[s.cs.id] || null; }; el.onerror = () => { s.mesh = null; };
+  document.head.appendChild(el);
+}
+function buildImaging() {
+  const s = st(), cs = s.cs;
+  $('stTitle').textContent = cs.study.description;
+  $('stSub').innerHTML = fmtDT(cs.study.datetime) + ' &nbsp;|&nbsp; Accession ' + esc(cs.study.accession) + ' (synthetic)';
+  $('slice').max = (cs.ct ? cs.ct.n : 1) - 1;
+  const meas = $('meas'); meas.innerHTML = '<div class="grp">AI-assisted aortic measurements</div><div class="empty" id="empty"><b>Not read yet</b>Press <b style="display:inline;font-size:inherit">Read CT</b> to segment the aorta, measure its four regions and check the record for what the finding needs.</div>';
+  MROWS = REG.map((g, i) => {
+    const m = cs.measurements[g.key], bad = m.class !== 'normal';
+    const el = document.createElement('div'); el.className = 'mrow' + (bad ? ' hot' : ''); el.style.setProperty('--c', g.col);
+    el.innerHTML = '<div class="nm">' + g.name + (g.sub ? '<small>' + g.sub + '</small>' : '') + '</div><div class="rt"><div class="val"></div><span class="tag ' + (bad ? 'bad' : 'ok') + '">' + m.class + '</span></div>';
+    meas.appendChild(el);
+    return { el: el, val: el.querySelector('.val'), tag: el.querySelector('.tag'), mm: m.diameter_mm, bad: bad, t: K.rows[i], g: g };
+  });
+  const note = document.createElement('div'); note.className = 'mnote'; note.id = 'mnote';
+  note.textContent = 'Dilation from 40 mm (root, ascending) or 35 mm (arch, descending); aneurysm from 45 or 40 mm. Automated measurement for clinician review.';
+  meas.appendChild(note);
+  $('legend').innerHTML = REG.map(g => '<div><i style="background:' + g.col + '"></i>' + g.name + '</div>').join('');
+  const w = s.worst, lab = $('rootLab');
+  lab.className = w ? '' : 'ok';
+  lab.innerHTML = w ? '<span>' + w.m.class + '</span>' + w.g.name + ' &nbsp;' + w.m.diameter_mm.toFixed(1) + ' mm' : '<span>Normal</span>All four regions';
+  // suggestion popup
+  const sum = s.r.summary, ids = P2P.byId(TREE);
+  $('popText').innerHTML = esc(sum.sentence[0]) + ' <b class="em">' + esc(sum.sentence[1]) + '</b>';
+  $('popList').innerHTML = sum.actions.map(a => '<li><span class="chip ' + (ids[a].kind || 'order') + '">' + (ids[a].kind || 'action') + '</span>' + esc(ids[a].label) + '</li>').join('');
+  $('popSrc').innerHTML = 'Tree ' + esc(TREE.version || '') + (LOADED.custom ? ' (edited in this browser)' : '') + '<br>Draft for clinician review';
+  $('whyBtn').href = 'pipeline.html?case=' + cs.id;
+  $('sendBtn').hidden = !sum.findings.length && !sum.actions.length;
+  loadImages(s); loadMesh(s);
+  if (viewer) { viewer.dispose(); viewer = null; viewerFor = null; }
+  const old = $('glc'), fresh = old.cloneNode(false); old.parentNode.replaceChild(fresh, old); attachDrag(fresh);
+  ctKey = ''; lastN = -1;
+}
+function attachDrag(cv) {
+  let x0 = 0, az0 = 0, on = false;
+  cv.addEventListener('pointerdown', e => { on = true; x0 = e.clientX; az0 = st().az; st().drag = performance.now(); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (on) { st().az = az0 - (e.clientX - x0) * 0.6; st().drag = performance.now(); } });
+  const up = () => { on = false; cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- drawing: everything on screen is a function of the read time t ---------- */
+let ctKey = '', lastN = -1;
+function sizeCanvas(c) {
+  const r = c.getBoundingClientRect(), k = Math.min(2.5, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width * k)), H = Math.max(2, Math.round(r.height * k));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; return true; }
+  return false;
+}
+function ctIndex(s, t) {
+  const L = s.cs.ct, N = L.n, k = L.key, f = g => (k[g] || { slice: 0 }).slice, w = s.worst ? f(s.worst.g.key) : f('ascending');
+  const keys = [[0, 0], [K.scan[0], 0], [K.scan[1], N - 1], [K.rows[0], f('sinus')], [K.rows[0] + 0.55, f('sinus')], [K.rows[1], f('ascending')], [K.rows[1] + 0.5, f('ascending')],
+                [K.rows[2], f('arch')], [K.rows[2] + 0.5, f('arch')], [K.rows[3], f('descending')], [K.rows[3] + 0.5, f('descending')], [K.ehr[0], w], [999, w]];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) return Math.round(lerp(keys[i - 1][1], keys[i][1], eio(lin(t, keys[i - 1][0], keys[i][0]))));
+  return w;
+}
+function drawCT(s, t) {
+  const L = s.cs.ct, cv = $('ct');
+  if (!L || !s.img || !s.img.complete || !s.img.naturalWidth) return;
+  const running = s.phase === 'running', idx = running ? ctIndex(s, t) : s.idx;
+  const ov = running ? eio(lin(t, K.ovl[0], K.ovl[1])) : (s.mask ? 1 : 0);
+  let ring = null, ra = 0;
+  if (running) REG.forEach((g, i) => { const a = Math.min(lin(t, K.rows[i], K.rows[i] + 0.25), 1 - lin(t, K.rows[i] + 0.55, K.rows[i] + 0.8)); if (a > 0 && L.key[g.key] && L.key[g.key].slice === idx) { ring = L.key[g.key]; ra = a; } });
+  const resized = sizeCanvas(cv), key = idx + '|' + ov.toFixed(3) + '|' + ra.toFixed(2) + (ring ? Math.round(t * 20) : '');
+  if (key === ctKey && !resized) return; ctKey = key;
+  const c = cv.getContext('2d'), W = cv.width, T = L.tile, sx = (idx % L.grid) * T, sy = Math.floor(idx / L.grid) * T;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = 1;
+  c.drawImage(s.img, sx, sy, T, T, 0, 0, W, W);
+  if (ov > 0 && s.ovl.complete && s.ovl.naturalWidth) { c.globalAlpha = 0.62 * ov; c.drawImage(s.ovl, sx, sy, T, T, 0, 0, W, W); c.globalAlpha = 1; }
+  if (ring) { const pul = 0.5 + 0.5 * Math.sin(t * 9); c.lineWidth = W / 190; c.strokeStyle = 'rgba(255,255,255,' + ra + ')'; c.beginPath(); c.arc(ring.x * W, ring.y * W, (ring.r + 0.014 + 0.008 * pul) * W, 0, 2 * Math.PI); c.stroke(); }
+  $('ctLab').textContent = 'Axial · image ' + L.image[idx] + '  (' + (idx + 1) + ' of ' + L.n + ')';
+  if (running) { $('slice').value = idx; $('mask').checked = t >= K.ovl[0]; }
+  const sc = $('scan'), p = lin(t, K.scan[0], K.scan[1]);
+  sc.style.opacity = running && p > 0 && p < 1 ? 1 : 0; sc.style.top = (p * 100) + '%';
+}
+function draw3D(s, t, now) {
+  const box = $('v3d'), show = s.phase === 'done' ? 1 : s.phase === 'running' ? eio(lin(t, K.v3d[0], K.v3d[1])) : 0;
+  box.style.opacity = 0.12 + 0.88 * show;
+  ['rootLab', 'lead'].forEach(id => { $(id).style.opacity = show; });
+  if (!s.mesh || s.mesh === 'loading') return;
+  const cv = $('glc');
+  if (viewerFor !== s.cs.id) { try { viewer = Aorta3D(cv, s.mesh); } catch (e) { console.error(e); viewer = null; } viewerFor = s.cs.id; }
+  if (!viewer || show <= 0.001) return;
+  sizeCanvas(cv);
+  const idle = now - s.drag > 2500, sz = s.mesh.meta.size || [0.14, 0.26, 0.12], asp = cv.width / cv.height;
+  if (idle) s.az += (50 + 30 * Math.sin(now / 1500) - s.az) * 0.03;
+  const viewH = Math.max(sz[1], Math.hypot(sz[0], sz[2]) / asp) * 1.12;
+  const w = s.worst, glow = w && s.phase === 'running' ? 0.5 + 0.5 * Math.sin(now / 190) : w ? 0.25 + 0.25 * Math.sin(now / 420) : 0;
+  const MVP = viewer.draw({ az: s.az, target: [0, 0, 0], viewH: viewH }, { part: w ? w.g.part : null, glow: glow });
+  const lab = $('rootLab'), r = cv.getBoundingClientRect();
+  if (w) {
+    const ringPart = viewer.parts.filter(p => p.kind === 'ring' && p.part === w.g.part)[0];
+    if (ringPart) {
+      const pr = viewer.project(MVP, ringPart.c, r.width, r.height), lx = 14 + Math.min(lab.offsetWidth - 24, 64), ly = 32 + lab.offsetHeight;
+      const rr = ringPart.radius * pr.ppm + 3, dx = pr.x - lx, dy = pr.y - ly, dl = Math.hypot(dx, dy) || 1;
+      $('leadL').setAttribute('x1', lx); $('leadL').setAttribute('y1', ly); $('leadL').setAttribute('x2', pr.x - dx / dl * rr); $('leadL').setAttribute('y2', pr.y - dy / dl * rr);
+      $('leadD').setAttribute('cx', pr.x - dx / dl * rr); $('leadD').setAttribute('cy', pr.y - dy / dl * rr);
+    }
+  }
+  $('lead').style.display = w ? '' : 'none';
+}
+function sentenceHTML(s, n) {
+  const a = s.r.summary.sentence[0] + ' ', b = s.r.summary.sentence[1], na = Math.min(n, a.length), nb = Math.max(0, n - a.length);
+  return esc(a.slice(0, na)) + '<b class="em">' + esc(b.slice(0, nb)) + '</b>';
+}
+function paint(now) {
+  now = now || performance.now();
+  const s = st(), running = s.phase === 'running', done = s.phase === 'done';
+  if (running && !frozen) { s.t = (now - s.t0) / 1000; if (s.t >= K.end) finish(s); }
+  const t = done ? K.end : running ? s.t : 0;
+
+  // measurement rows
+  $('empty').hidden = s.phase !== 'idle'; $('mnote').style.opacity = done ? 1 : lin(t, K.rows[3] + 0.6, K.rows[3] + 1.1);
+  MROWS.forEach(r => {
+    const p = s.phase === 'idle' ? 0 : eo(lin(t, r.t, r.t + 0.55));
+    r.el.style.display = s.phase === 'idle' ? 'none' : ''; r.el.style.opacity = p; r.el.style.transform = 'translateX(' + ((1 - p) * 24) + 'px)';
+    r.val.textContent = (r.mm * eo(lin(t, r.t + 0.05, r.t + 0.75))).toFixed(1) + ' mm';
+    r.tag.style.opacity = lin(t, r.t + 0.5, r.t + 0.65); r.tag.style.transform = 'scale(' + eob(lin(t, r.t + 0.5, r.t + 0.95)) + ')';
+    const pu = r.bad && running ? bump(t, r.t + 0.6, r.t + 1.5) : 0; r.el.style.boxShadow = pu > 0.01 ? '0 0 0 ' + (8 * pu) + 'px rgba(254,80,0,' + (0.3 * pu) + ')' : 'none';
+  });
+
+  // views
+  $('ctPanel').hidden = s.view !== 'images'; $('rep').hidden = s.view !== 'report';
+  $('seg').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.v === s.view));
+  if (tab === 'imaging') { if (s.view === 'images') drawCT(s, t); draw3D(s, t, now); }
+
+  // EHR context in the sidebar
+  const ehrOn = s.r.summary.findings.length > 0 && (done || (running && t >= K.ehr[0]));   // history matters only when there is a finding
+  const used = usedKeys(s);
+  document.querySelectorAll('#banner .fact[data-k]').forEach((el, i) => { el.classList.toggle('lit', ehrOn && !!used[el.dataset.k] && (done || t >= K.ehr[0] + 0.22 * i)); });
+  const ageNode = P2P.nodesOf(TREE, 2, 2).filter(n => (n.source || {}).field === 'age')[0];
+  $('kAge').classList.toggle('lit', ehrOn && !!ageNode && s.r.values[ageNode.id].found);
+
+  // status line and buttons
+  const before = s.cs.ehr.filter(e => e.time < s.cs.study.datetime).length, nA = s.r.summary.actions.length;
+  const msg = !running ? (done ? (nA ? nA + ' suggested action' + (nA > 1 ? 's' : '') : 'No follow-up suggested') : '')
+    : t < K.scan[0] ? 'Loading the CT series…' : t < K.scan[1] ? 'Segmenting the aorta…' : t < K.ehr[0] ? 'Measuring four regions…' : t < K.pop ? 'Checking the record (' + before + ' rows before the CT)…' : 'Reasoning over the tree…';
+  $('runMsg').innerHTML = (running ? '<span class="spin"></span>' : '') + msg;
+  $('runBtn').disabled = running; $('runBtn').innerHTML = done ? '&#8635; Read again' : '&#9654; Read CT';
+  $('sugBtn').hidden = !(done && !s.popup);
+  $('popup').classList.toggle('off', !(s.popup && (done || t >= K.pop)));
+  $('sendBtn').textContent = s.sent ? '✓ Sent to report' : 'Send to report'; $('sendBtn').classList.toggle('g', s.sent); $('sendBtn').classList.toggle('p', !s.sent);
+
+  // report
+  const total = s.r.summary.sentence[0].length + 1 + s.r.summary.sentence[1].length;
+  if (s.sent && s.typed < total) s.typed = Math.min(total, s.typed + 4);
+  const n = s.sent ? s.typed : -1;
+  if (n !== lastN) { $('insIn').innerHTML = s.sent ? sentenceHTML(s, n) : '<span class="pending">' + (done ? 'Nothing sent to the report yet.' : 'The CT has not been read yet.') + '</span>'; lastN = n; }
+
+  // sidebar alert
+  const al = $('alert'), nF = s.r.summary.findings.length;
+  al.hidden = !done; al.className = 'alertchip' + (nF ? '' : ' ok');
+  al.innerHTML = nF ? '<b>' + nF + ' incidental finding' + (nF > 1 ? 's' : '') + (s.sent ? ' (in report)' : '') + '</b><br><span class="muted">' + esc(s.r.summary.findings.join('; ')) + '. Click to review.</span>'
+                    : '<b>No incidental aortic finding</b><br><span class="muted">All four regions are normal.</span>';
+}
+function finish(s) {
+  s.phase = 'done'; s.t = K.end; s.mask = true; s.popup = true;
+  const k = s.cs.ct ? s.cs.ct.key : {}; s.idx = (k[s.worst ? s.worst.g.key : 'ascending'] || { slice: 0 }).slice;
+  $('slice').value = s.idx; $('mask').checked = true; ctKey = ''; renderPtTabs();
+}
+function start() { const s = st(); s.phase = 'running'; s.t0 = performance.now(); s.t = 0; s.sent = false; s.typed = 0; s.popup = true; s.view = 'images'; lastN = -1; renderPtTabs(); }
+function reset() { const s = st(); s.phase = 'idle'; s.t = 0; s.sent = false; s.typed = 0; s.popup = false; s.mask = false; s.idx = 0; s.view = 'images'; $('slice').value = 0; $('mask').checked = false; ctKey = ''; lastN = -1; renderPtTabs(); }
+function select(id) { cur = id; const s = st(); renderPtTabs(); renderBanner(); renderActs(); buildImaging(); $('slice').value = s.idx; $('mask').checked = s.mask; if (tab === 'chart') renderChart(); if (tab === 'dash') renderDash(); }
+
+/* ---------- wiring ---------- */
+$('runBtn').addEventListener('click', start);
+$('resetBtn').addEventListener('click', reset);
+$('sugBtn').addEventListener('click', () => { st().popup = true; });
+$('popX').addEventListener('click', () => { st().popup = false; });
+$('sendBtn').addEventListener('click', () => { const s = st(); if (!s.sent) { s.sent = true; s.typed = 0; s.view = 'report'; } });
+$('seg').querySelectorAll('a').forEach(a => a.addEventListener('click', () => { st().view = a.dataset.v; ctKey = ''; }));
+$('slice').addEventListener('input', () => { const s = st(); if (s.phase !== 'running') { s.idx = +$('slice').value; } });
+$('mask').addEventListener('change', () => { const s = st(); if (s.phase !== 'running') { s.mask = $('mask').checked; } });
+window.addEventListener('resize', () => { ctKey = ''; });
+
+let frozen = false;
+select(cur); setTab(tab);
+if (qs.get('done') === '1') { finish(st()); if (qs.get('sent') === '1') { st().sent = true; st().typed = 1e6; st().view = 'report'; } if (tab !== 'imaging') setTab(tab); }
+else if (qs.get('run') === '1' || qs.get('t')) { start(); if (qs.get('t')) { frozen = true; st().t = parseFloat(qs.get('t')) || 0; } }
+(function loop(now) { paint(now); requestAnimationFrame(loop); })(performance.now());
+})();
+</script>
+</body>
+</html>

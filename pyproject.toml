@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixels-to-plan"
+version = "0.2.0"
+description = "From a chest CT to a follow-up plan for an incidental thoracic aortic finding: measure, retrieve, reason, act"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# Tree-based reasoning (ehr, tree, plan) needs the standard library only. These are for the measurement.
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "scikit-image>=0.21",
+  "nibabel>=5.0",
+  "networkx>=3.0",
+  "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+imaging = ["TotalSegmentator==2.11.0", "dicom2nifti>=2.4"]
+llm = ["anthropic", "openai"]
+web = ["Pillow>=9"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+p2p = "pixels_to_plan.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

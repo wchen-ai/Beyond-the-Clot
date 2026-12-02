@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<!--
+  Pixels to Plan live demo, page 3: the tree editor.
+  Add, change and remove nodes in any stage, and edit the conditions that link them. You can also start from an empty tree.
+  Every change is evaluated at once on the chosen case and saved in this browser, where pipeline.html picks it up.
+  The tree is plain JSON: Export gives the same format as knowledge/tree.json, which the Python reader runs unchanged.
+  URL options: ?case=aneurysm|dilation|normal  &node=<id>  &new=1 (start from an empty tree)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixels to Plan | tree editor</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { overflow: hidden; }
+  .casebtn small { font-weight: 400; opacity: .8; margin-left: 5px; }
+  .topline { display: flex; gap: 14px; align-items: stretch; margin-bottom: 10px; }
+  .topline .sentence { flex: 1; font-size: 13px; }
+  .saved { font-size: 11.5px; color: var(--green); font-weight: 700; white-space: nowrap; }
+  .saved.custom { color: #7A5600; }
+  .crow { display: grid; grid-template-columns: minmax(0, 1fr) 122px 58px 26px; gap: 5px; margin-bottom: 5px; align-items: center; }
+  .crow select, .crow input { width: 100%; border: 1px solid #BDBDBD; border-radius: 4px; padding: 4px 5px; background: #fff; font-size: 12px; min-width: 0; }
+  .crow .st { grid-column: 1 / -1; font-size: 11px; margin: -2px 0 4px 2px; }
+  .crow .st.met { color: var(--green); } .crow .st.unmet { color: var(--muted); }
+  .x { border: 1px solid var(--line); background: #fff; border-radius: 4px; width: 26px; height: 26px; cursor: pointer; color: #8A2C00; font-weight: 700; line-height: 1; }
+  .x:hover { background: var(--orange-l); }
+  .grow2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grow3 { display: grid; grid-template-columns: 1.2fr .7fr .9fr 26px; gap: 5px; align-items: center; margin-bottom: 4px; }
+  .grow3 input, .gtext { width: 100%; border: 1px solid #BDBDBD; border-radius: 4px; padding: 4px 6px; font-size: 12px; }
+  .gtext { resize: vertical; min-height: 54px; margin-bottom: 9px; }
+  .codes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; max-height: 132px; overflow: auto; }
+  .codes a { font-size: 10.5px; border: 1px solid var(--blue-m); background: #FAFDFE; border-radius: 3px; padding: 2px 5px; cursor: pointer; color: #133; }
+  .codes a:hover { background: var(--blue-l); } .codes a b { color: var(--blue); }
+  .danger { border-color: var(--orange); color: #8A2C00; }
+  .help li { margin-bottom: 5px; line-height: 1.4; }
+  .help { padding-left: 18px; margin: 6px 0; font-size: 12.5px; }
+  .hint { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 3px; line-height: 1.35; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="appbar">
+    <a class="mark" href="index.html"><i></i>PIXELS TO PLAN</a>
+    <div class="ctx">TREE EDITOR &nbsp;&middot;&nbsp; NODES AND THEIR CONDITIONS</div>
+    <div class="grow"></div>
+    <div class="right"><a class="nav" href="index.html">Chart demo</a><a class="nav" id="navPipe" href="pipeline.html">Stage 1 to 4</a><a class="nav on" href="editor.html">Tree editor</a><span class="badge-env">DEMO</span></div>
+  </div>
+
+  <div class="bar">
+    <div class="grp"><span class="cap">Test on</span><div class="seg" id="caseSeg"></div></div>
+    <div class="grp"><button class="btn quiet" id="bNew">New empty tree</button><button class="btn quiet" id="bShip">Load the shipped tree</button><button class="btn quiet" id="bImport">Import JSON</button><button class="btn quiet" id="bExport">Export JSON</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <div class="grow"></div>
+    <div class="grp"><span class="saved" id="saved"></span><a class="btn p" id="bRun" href="pipeline.html">Run it in Stage 1 to 4 &rarr;</a></div>
+  </div>
+
+  <div class="work">
+    <div class="stagearea" id="area">
+      <div class="topline"><div class="sentence" id="sentence"></div></div>
+      <div id="problems"></div>
+      <div id="tree"></div>
+    </div>
+    <aside class="side" id="side"></aside>
+  </div>
+</div>
+<div class="foot">Illustrative demo. The patients and their records are invented. The tree is a draft for clinician review, not clinical advice.</div>
+
+<script src="data/tree.js"></script>
+<script src="data/cases.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/treeview.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const CASES = window.P2P_CASES.cases, SHIPPED = JSON.stringify(P2P.defaultTree());
+const STAGES = P2P.defaultTree().stages || [{ id: 1, name: 'Measurement', hint: 'Measured on the CT' }, { id: 2, name: 'EHR retrieval', hint: 'Found in the record before the CT' }, { id: 3, name: 'Reasoning', hint: 'Questions answered from Stage 1 and 2' }, { id: 4, name: 'Action', hint: 'Orders and referrals to suggest' }];
+const REGIONS = ['sinus', 'ascending', 'arch', 'descending'];
+const OP_LABEL = { yes: 'is yes / found', no: 'is no / not found', '>=': '≥', '>': '>', '<=': '≤', '<': '<', '=': '=' };
+
+let tree = P2P.loadTree().tree;
+if (qs.get('new') === '1') tree = emptyTree();
+let cur = CASES.some(c => c.id === qs.get('case')) ? qs.get('case') : CASES[0].id;
+let selected = null, run = null, confirmDelete = false;
+const cs = () => CASES.filter(c => c.id === cur)[0];
+const ids = () => P2P.byId(tree);
+function emptyTree() { return { name: 'New tree', version: 'custom', description: '', stages: P2P.clone(STAGES), nodes: [] }; }
+
+const tv = TreeView($('tree'), { onSelect: id => { selected = id; confirmDelete = false; apply(true); }, onAdd: addNode });
+
+/* ---------- every change goes through here ---------- */
+function apply(rebuildForm) {
+  const same = JSON.stringify(tree) === SHIPPED;
+  if (same) P2P.resetTree(); else P2P.saveTree(tree);
+  run = P2P.run(tree, cs(), null);
+  tv.render(tree); tv.update(n => TreeView.describe(tree, n, run), TreeView.edgeClass(run), selected);
+  const sum = run.summary, n = tree.nodes.length;
+  $('sentence').innerHTML = n ? '<span class="muted small">Result on this case: </span>' + esc(sum.sentence[0]) + ' <b>' + esc(sum.sentence[1]) + '</b>' : '<span class="muted">The tree is empty. Add a Stage 1 node to begin.</span>';
+  const problems = P2P.validate(tree);
+  $('problems').innerHTML = problems.length ? '<div class="errbox"><b>' + problems.length + ' problem(s) to fix:</b> ' + problems.map(esc).join('; ') + '</div>' : '';
+  $('saved').className = 'saved' + (same ? '' : ' custom');
+  $('saved').textContent = same ? 'Shipped tree, unchanged' : 'Edited · saved in this browser';
+  $('caseSeg').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.c === cur));
+  $('navPipe').href = $('bRun').href = 'pipeline.html?case=' + cur;
+  if (rebuildForm) form(); else status();
+}
+
+/* ---------- adding, removing, moving ---------- */
+function freshId(stage) { const m = ids(); let k = 1; while (m['S' + stage + '.new_' + k]) k++; return 'S' + stage + '.new_' + k; }
+function addNode(stage) {
+  const id = freshId(stage), used = {}; tree.nodes.forEach(n => { if (n.stage === 1) used[(n.source || {}).region] = true; });
+  const region = REGIONS.filter(r => !used[r])[0] || 'sinus';
+  const n = stage === 1 ? { id: id, stage: 1, label: cap(P2P.REGION_NAME[region]) + ' diameter', type: 'number', unit: 'mm', source: { kind: 'measurement', region: region } }
+    : stage === 2 ? { id: id, stage: 2, label: 'New EHR item', type: 'boolean', source: { kind: 'ehr', codes: [], lookback_days: null } }
+    : stage === 3 ? { id: id, stage: 3, label: 'New question?', type: 'question', rule: { mode: 'all', conditions: [] } }
+    : { id: id, stage: 4, label: 'New action', short: 'new action', type: 'action', kind: 'order', rule: { mode: 'all', conditions: [] } };
+  tree.nodes.push(n); selected = id; confirmDelete = false; apply(true);
+  const lab = $('fLabel'); if (lab) { lab.focus(); lab.select(); }
+  const card = tv.card(id); if (card) card.scrollIntoView({ block: 'nearest' });
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function usersOf(id) { return tree.nodes.filter(n => ((n.rule || {}).conditions || []).some(c => c.node === id)); }
+function removeNode(id) {
+  tree.nodes = tree.nodes.filter(n => n.id !== id);
+  tree.nodes.forEach(n => { if (n.rule) n.rule.conditions = n.rule.conditions.filter(c => c.node !== id); });
+  selected = null; confirmDelete = false; apply(true);
+}
+function move(id, dir) {
+  const n = ids()[id], same = tree.nodes.filter(x => x.stage === n.stage), i = same.indexOf(n), j = i + dir;
+  if (j < 0 || j >= same.length) return;
+  const a = tree.nodes.indexOf(n), b = tree.nodes.indexOf(same[j]); tree.nodes[a] = same[j]; tree.nodes[b] = n; apply(true);
+}
+function rename(n, to) {
+  to = to.trim(); if (!to || to === n.id || ids()[to]) return false;
+  tree.nodes.forEach(x => ((x.rule || {}).conditions || []).forEach(c => { if (c.node === n.id) c.node = to; }));
+  n.id = to; selected = to; return true;
+}
+
+/* ---------- the form ---------- */
+function opsFor(ref) { return ref && ref.type === 'number' ? ['>=', '>', '<=', '<', '=', 'yes', 'no'] : ['yes', 'no']; }
+function ruleHTML(n) {
+  const m = ids(), r = run.results[n.id] || { conditions: [] };
+  const pick = tree.nodes.filter(x => x.id !== n.id && x.stage <= n.stage);
+  let h = '<h3>Rule: what makes it ' + (n.stage === 3 ? 'yes' : 'suggested') + '</h3>';
+  if (!pick.length) return h + '<div class="muted small">Add Stage 1 or Stage 2 nodes first: a rule is built from them.</div>';
+  h += '<label class="field"><span>True when</span><select id="fMode"><option value="all"' + (n.rule.mode !== 'any' ? ' selected' : '') + '>ALL of the conditions are met</option><option value="any"' + (n.rule.mode === 'any' ? ' selected' : '') + '>ANY of the conditions is met</option></select></label>';
+  n.rule.conditions.forEach((c, k) => {
+    const ref = m[c.node], ops = opsFor(ref), cmp = c.op !== 'yes' && c.op !== 'no';
+    let opts = ''; [1, 2, 3, 4].forEach(st => { const g = pick.filter(x => x.stage === st); if (g.length) opts += '<optgroup label="Stage ' + st + '">' + g.map(x => '<option value="' + esc(x.id) + '"' + (x.id === c.node ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</optgroup>'; });
+    if (!ref) opts = '<option selected>' + esc(c.node) + ' (missing)</option>' + opts;
+    h += '<div class="crow" data-k="' + k + '"><select class="cNode">' + opts + '</select><select class="cOp">' + ops.map(o => '<option value="' + o + '"' + (o === c.op ? ' selected' : '') + '>' + OP_LABEL[o] + '</option>').join('') + '</select>' +
+      (cmp ? '<input class="cVal" type="number" step="any" value="' + esc(c.value) + '">' : '<span></span>') + '<button class="x cDel" title="Remove this condition">&#10005;</button><div class="st" data-st="' + k + '"></div></div>';
+  });
+  if (!n.rule.conditions.length) h += '<div class="warnbox">No condition yet, so this node is never ' + (n.stage === 3 ? 'yes' : 'suggested') + '.</div>';
+  return h + '<button class="btn" id="cAdd">+ Add a condition</button>';
+}
+function form() {
+  const n = ids()[selected], side = $('side');
+  if (!n) { side.innerHTML = treeForm(); wireTree(); return; }
+  const st = STAGES[n.stage - 1], src = n.source || {};
+  let h = '<h3>Stage ' + n.stage + ' &middot; ' + esc(st.name) + ' node</h3>' +
+    '<label class="field"><span>Label</span><input type="text" id="fLabel" value="' + esc(n.label) + '"></label>' +
+    '<label class="field"><span>Id</span><input type="text" id="fId" class="mono" value="' + esc(n.id) + '" spellcheck="false"><div class="hint" id="idHint">Used in the JSON and in the LLM prompt. Must be unique.</div></label>';
+  if (n.stage === 1) {
+    h += '<div class="grow2"><label class="field"><span>Measured region</span><select id="fRegion">' + REGIONS.map(r => '<option value="' + r + '"' + (src.region === r ? ' selected' : '') + '>' + esc(cap(P2P.REGION_NAME[r])) + '</option>').join('') + '</select></label>' +
+      '<label class="field"><span>Unit</span><input type="text" id="fUnit" value="' + esc(n.unit || '') + '"></label></div>';
+  } else if (n.stage === 2) {
+    h += '<div class="grow2"><label class="field"><span>Value</span><select id="fType"><option value="boolean"' + (n.type !== 'number' ? ' selected' : '') + '>Found / not found</option><option value="number"' + (n.type === 'number' ? ' selected' : '') + '>Latest number</option></select></label>' +
+      '<label class="field"><span>Source</span><select id="fKind"><option value="ehr"' + (src.kind !== 'demographic' ? ' selected' : '') + '>EHR codes</option><option value="demographic"' + (src.kind === 'demographic' ? ' selected' : '') + '>Age at the CT</option></select></label></div>';
+    if (src.kind !== 'demographic') {
+      const have = {}; (src.codes || []).forEach(c => { have[c.toUpperCase()] = true; });
+      const seen = {}, rec = cs().ehr.filter(e => { const k = e.code.toUpperCase(); if (seen[k] || have[k] || k.indexOf('DEMOGRAPHICS/') === 0) return false; seen[k] = true; return true; });
+      h += '<label class="field"><span>Codes (one per line)</span><textarea id="fCodes" class="mono" rows="3" spellcheck="false" placeholder="ICD10CM/I10&#10;ICD10CM/I11*">' + esc((src.codes || []).join('\n')) + '</textarea>' +
+        '<div class="hint">VOCABULARY/code, matched without regard to case. A trailing * matches every code that starts that way.</div></label>' +
+        '<div class="hint" style="margin-top:-4px">Codes in this patient\'s record (click to add):</div><div class="codes" id="codes">' + rec.map(e => '<a data-code="' + esc(e.code) + '"><b>' + esc(e.code) + '</b> ' + esc(e.description) + '</a>').join('') + '</div>' +
+        '<div class="grow2" style="margin-top:10px"><label class="field"><span>Look back (days)</span><input type="number" id="fLook" min="0" step="1" value="' + esc(src.lookback_days === null || src.lookback_days === undefined ? '' : src.lookback_days) + '" placeholder="any time"></label>' +
+        '<label class="field"><span>Unit</span><input type="text" id="fUnit" value="' + esc(n.unit || '') + '"></label></div>';
+    }
+    h += '<label class="field"><span>Words for the report sentence</span><input type="text" id="fPhrase" value="' + esc(n.phrase || '') + '" placeholder="' + esc(n.label.toLowerCase()) + '"><div class="hint">Optional. {value} is replaced by the number.</div></label>';
+  } else {
+    if (n.stage === 4) h += '<div class="grow2"><label class="field"><span>Kind</span><select id="fAKind"><option value="order"' + (n.kind !== 'referral' ? ' selected' : '') + '>Order</option><option value="referral"' + (n.kind === 'referral' ? ' selected' : '') + '>Referral</option></select></label>' +
+      '<label class="field"><span>Short name (report sentence)</span><input type="text" id="fShort" value="' + esc(n.short || '') + '"></label></div>';
+    h += ruleHTML(n);
+    if (n.stage === 4) {
+      h += '<h3>Guideline</h3>';
+      (n.guideline || []).forEach((g, k) => { h += '<div data-g="' + k + '"><div class="grow3"><input class="gSec" type="text" value="' + esc(g.section) + '" placeholder="Section"><input class="gCor" type="text" value="' + esc(g.cor) + '" placeholder="COR"><input class="gLoe" type="text" value="' + esc(g.loe) + '" placeholder="LOE"><button class="x gDel" title="Remove">&#10005;</button></div><textarea class="gtext gText" placeholder="Recommendation text">' + esc(g.text) + '</textarea></div>'; });
+      h += '<button class="btn quiet" id="gAdd">+ Add a guideline quote</button>';
+    }
+  }
+  h += '<label class="field" style="margin-top:12px"><span>Note</span><textarea id="fNote" rows="2">' + esc(n.note || '') + '</textarea></label>';
+  h += '<div id="nodeStatus"></div>';
+  const users = usersOf(n.id);
+  h += '<h3>Node</h3><div class="row"><button class="btn quiet" id="bUp">&uarr; Up</button><button class="btn quiet" id="bDown">&darr; Down</button>' +
+    (confirmDelete ? '<button class="btn danger" id="bDelYes">Yes, delete it' + (users.length ? ' and ' + users.length + ' condition' + (users.length > 1 ? 's' : '') + ' that use it' : '') + '</button><button class="btn quiet" id="bDelNo">Keep</button>' : '<button class="btn danger" id="bDel">Delete this node</button>') + '</div>';
+  if (users.length) h += '<div class="hint" style="margin-top:6px">Used by: ' + users.map(u => esc(u.label)).join('; ') + '</div>';
+  side.innerHTML = h; wireNode(n); status();
+}
+function status() {              // live values under the form, without rebuilding it (the caret stays where it is)
+  const n = ids()[selected]; if (!n) return;
+  const box = $('nodeStatus'); if (!box) return;
+  if (n.stage <= 2) { const v = run.values[n.id], e = v.evidence || v.earlier;
+    box.innerHTML = '<div class="note">On this case: <b>' + esc(P2P.valueText(n, v)) + '</b>' + (e ? ' &middot; ' + (v.evidence ? '' : 'last ') + esc(e.time.slice(0, 10)) + ' <span class="mono">' + esc(e.code) + '</span> ' + esc(e.description) + (v.evidence ? '' : ' (outside the window)') : '') + '</div>'; }
+  else { const r = run.results[n.id];
+    box.innerHTML = '<div class="note">On this case: <b>' + (r.value ? (n.stage === 3 ? 'yes' : 'suggested') : (n.stage === 3 ? 'no' : 'not suggested')) + '</b></div>';
+    r.conditions.forEach((c, k) => { const el = document.querySelector('[data-st="' + k + '"]'); if (el) { el.className = 'st ' + (c.met ? 'met' : 'unmet'); el.textContent = (c.met ? '✓ ' : '✗ ') + P2P.conditionText(tree, c); } }); }
+}
+function wireNode(n) {
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+  on('fLabel', 'input', e => { n.label = e.target.value; apply(false); });
+  on('fId', 'change', e => { const ok = rename(n, e.target.value); if (!ok) { e.target.value = n.id; $('idHint').textContent = 'That id is empty or already used.'; } apply(ok); });
+  on('fRegion', 'change', e => { n.source.region = e.target.value; apply(false); });
+  on('fUnit', 'input', e => { if (e.target.value) n.unit = e.target.value; else delete n.unit; apply(false); });
+  on('fType', 'change', e => { n.type = e.target.value; usersOf(n.id).forEach(u => u.rule.conditions.forEach(c => { if (c.node === n.id && n.type !== 'number' && c.op !== 'yes' && c.op !== 'no') { c.op = 'yes'; delete c.value; } })); apply(true); });
+  on('fKind', 'change', e => { if (e.target.value === 'demographic') { n.source = { kind: 'demographic', field: 'age' }; n.type = 'number'; if (!n.unit) n.unit = 'y'; } else n.source = { kind: 'ehr', codes: [], lookback_days: null }; apply(true); });
+  on('fCodes', 'input', e => { n.source.codes = e.target.value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean); apply(false); });
+  on('fLook', 'input', e => { const x = parseFloat(e.target.value); n.source.lookback_days = isFinite(x) && x >= 0 ? x : null; apply(false); });
+  on('fPhrase', 'input', e => { if (e.target.value) n.phrase = e.target.value; else delete n.phrase; apply(false); });
+  on('fAKind', 'change', e => { n.kind = e.target.value; apply(false); });
+  on('fShort', 'input', e => { if (e.target.value) n.short = e.target.value; else delete n.short; apply(false); });
+  on('fNote', 'input', e => { if (e.target.value) n.note = e.target.value; else delete n.note; apply(false); });
+  on('fMode', 'change', e => { n.rule.mode = e.target.value; apply(false); });
+  document.querySelectorAll('#codes a').forEach(a => a.addEventListener('click', () => { n.source.codes = (n.source.codes || []).concat([a.dataset.code]); apply(true); }));
+  document.querySelectorAll('.crow').forEach(row => {
+    const k = +row.dataset.k, c = n.rule.conditions[k];
+    row.querySelector('.cNode').addEventListener('change', e => { c.node = e.target.value; const ref = ids()[c.node]; if (opsFor(ref).indexOf(c.op) < 0) { c.op = 'yes'; delete c.value; } else if (ref && ref.type === 'number' && (c.op === 'yes' || c.op === 'no')) { c.op = '>='; c.value = 0; } apply(true); });
+    row.querySelector('.cOp').addEventListener('change', e => { c.op = e.target.value; if (c.op === 'yes' || c.op === 'no') delete c.value; else if (typeof c.value !== 'number') c.value = 0; apply(true); });
+    const v = row.querySelector('.cVal'); if (v) v.addEventListener('input', e => { const x = parseFloat(e.target.value); c.value = isFinite(x) ? x : 0; apply(false); });
+    row.querySelector('.cDel').addEventListener('click', () => { n.rule.conditions.splice(k, 1); apply(true); });
+  });
+  on('cAdd', 'click', () => {
+    const pick = tree.nodes.filter(x => x.id !== n.id && x.stage <= n.stage), usedIds = n.rule.conditions.map(c => c.node);
+    const ref = pick.filter(x => usedIds.indexOf(x.id) < 0 && x.stage < n.stage).pop() || pick[pick.length - 1];
+    n.rule.conditions.push(ref.type === 'number' ? { node: ref.id, op: '>=', value: 0 } : { node: ref.id, op: 'yes' }); apply(true);
+  });
+  document.querySelectorAll('[data-g]').forEach(box => {
+    const k = +box.dataset.g, g = n.guideline[k], bind = (sel, key) => box.querySelector(sel).addEventListener('input', e => { g[key] = e.target.value; apply(false); });
+    bind('.gSec', 'section'); bind('.gCor', 'cor'); bind('.gLoe', 'loe'); bind('.gText', 'text');
+    box.querySelector('.gDel').addEventListener('click', () => { n.guideline.splice(k, 1); if (!n.guideline.length) delete n.guideline; apply(true); });
+  });
+  on('gAdd', 'click', () => { n.guideline = (n.guideline || []).concat([{ section: '', cor: '', loe: '', text: '' }]); apply(true); });
+  on('bUp', 'click', () => move(n.id, -1)); on('bDown', 'click', () => move(n.id, 1));
+  on('bDel', 'click', () => { confirmDelete = true; form(); }); on('bDelNo', 'click', () => { confirmDelete = false; form(); }); on('bDelYes', 'click', () => removeNode(n.id));
+}
+function treeForm() {
+  const counts = [1, 2, 3, 4].map(st => P2P.nodesOf(tree, st, st).length);
+  return '<h3>The tree</h3><label class="field"><span>Name</span><input type="text" id="tName" value="' + esc(tree.name || '') + '"></label>' +
+    '<label class="field"><span>Version</span><input type="text" id="tVer" value="' + esc(tree.version || '') + '"></label>' +
+    '<div class="small muted">' + counts[0] + ' measurement, ' + counts[1] + ' EHR, ' + counts[2] + ' question and ' + counts[3] + ' action nodes; ' + P2P.edges(tree).length + ' conditions.</div>' +
+    '<h3>How to use it</h3><ul class="help"><li><b>Click a node</b> to change its label, its source or its rule.</li><li><b>+ Add</b> at the foot of a column adds a node to that stage.</li>' +
+    '<li>A <b>condition</b> is one line in the picture: it links a node to an earlier one (or to one in the same stage).</li><li>Every change is applied at once to the case chosen above, and saved in this browser.</li>' +
+    '<li><b>Run it in Stage 1 to 4</b> plays the edited tree, tree-based or LLM-based.</li><li><b>Export JSON</b> gives the file the Python reader uses: <span class="mono">p2p plan &lt;case&gt; --tree my_tree.json</span></li></ul>' +
+    '<h3>Try it</h3><ul class="help"><li>Add a Stage 4 node "Refer to cardiothoracic surgery" with the condition <i>Aortic root diameter &ge; 50</i>, then set the root to 52 mm as a what-if in Stage 1 to 4.</li>' +
+    '<li>Change the blood pressure target in "Blood pressure above target" from 130 to 140.</li><li>Start from <b>New empty tree</b> and build one path: a measurement, a question, an action.</li></ul>';
+}
+function wireTree() {
+  $('tName').addEventListener('input', e => { tree.name = e.target.value; apply(false); });
+  $('tVer').addEventListener('input', e => { tree.version = e.target.value; apply(false); });
+}
+
+/* ---------- top bar ---------- */
+CASES.forEach(c => { const a = document.createElement('a'); a.className = 'casebtn'; a.dataset.c = c.id; a.innerHTML = esc(cap(c.study_class)) + '<small>' + esc(c.patient.tab.split(',')[0]) + '</small>';
+  a.addEventListener('click', () => { cur = c.id; apply(true); }); $('caseSeg').appendChild(a); });
+$('bNew').addEventListener('click', () => { tree = emptyTree(); selected = null; apply(true); });
+$('bShip').addEventListener('click', () => { tree = P2P.defaultTree(); selected = null; apply(true); });
+$('bExport').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(tree, null, 2) + '\n'], { type: 'application/json' })), a = document.createElement('a');
+  a.href = url; a.download = 'tree.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$('bImport').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { const t = JSON.parse(rd.result); if (!t || !Array.isArray(t.nodes)) throw new Error('no "nodes" list'); tree = t; selected = null; apply(true); }
+    catch (err) { $('problems').innerHTML = '<div class="errbox">That file could not be read as a tree: ' + esc(err.message) + '</div>'; } };
+  rd.readAsText(f); e.target.value = '';
+});
+$('area').addEventListener('click', () => { if (selected) { selected = null; confirmDelete = false; apply(true); } });
+
+if (qs.get('node') && ids()[qs.get('node')]) selected = qs.get('node');
+apply(true);
+window.P2P_EDITOR = { tree: () => tree, add: addNode };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+"""The tree reader: rule semantics on a tiny tree, and the three demo cases on the shipped tree."""
+import json
+import unittest
+
+from pixels_to_plan import ehr, paths, tree as T
+from pixels_to_plan.case import load_case
+from pixels_to_plan.plan import build_plan, to_markdown
+
+CT = "2020-06-01T12:00"
+
+
+def events(*rows):
+    out = [{"time": t, "code": c, "description": "", "value": v, "unit": ""} for t, c, v in rows]
+    for e in out:
+        e["t"] = ehr.parse_time(e["time"])
+        try:
+            e["number"] = float(e["value"])
+        except ValueError:
+            e["number"] = None
+    return sorted(out, key=lambda e: e["t"])
+
+
+TINY = {"nodes": [
+    {"id": "m", "stage": 1, "label": "Root", "type": "number", "unit": "mm", "source": {"kind": "measurement", "region": "sinus"}},
+    {"id": "htn", "stage": 2, "label": "Hypertension", "type": "boolean", "source": {"kind": "ehr", "codes": ["ICD10CM/I1*"]}},
+    {"id": "sbp", "stage": 2, "label": "SBP", "type": "number", "source": {"kind": "ehr", "codes": ["loinc/8480-6"], "lookback_days": 30}},
+    {"id": "echo", "stage": 2, "label": "Echo", "type": "boolean", "source": {"kind": "ehr", "codes": ["CPT4/93306"], "lookback_days": 365}},
+    {"id": "big", "stage": 3, "label": "Dilated?", "type": "question", "rule": {"mode": "all", "conditions": [{"node": "m", "op": ">=", "value": 40}]}},
+    {"id": "risk", "stage": 3, "label": "Risk?", "type": "question", "rule": {"mode": "any", "conditions": [{"node": "htn", "op": "yes"}, {"node": "sbp", "op": ">", "value": 140}]}},
+    {"id": "tte", "stage": 4, "label": "Order echo", "type": "action", "kind": "order",
+     "rule": {"mode": "all", "conditions": [{"node": "big", "op": "yes"}, {"node": "echo", "op": "no"}]}},
+    {"id": "empty", "stage": 4, "label": "No rule", "type": "action", "rule": {"mode": "all", "conditions": []}},
+]}
+
+
+def run(mm, ev, overrides=None):
+    return T.run(TINY, {"sinus": {"diameter_mm": mm, "class": None}}, ev, CT, overrides)
+
+
+class Reader(unittest.TestCase):
+    def test_tiny_tree_is_valid(self):
+        self.assertEqual(T.validate(TINY), [])
+
+    def test_prefix_match_is_case_insensitive(self):
+        r = run(45, events(("2019-01-01", "icd10cm/i10", "")))
+        self.assertTrue(r["values"]["htn"]["found"])
+        self.assertTrue(r["results"]["risk"]["value"])
+
+    def test_rows_at_or_after_the_ct_are_ignored(self):
+        r = run(45, events((CT, "ICD10CM/I10", ""), ("2020-06-02", "ICD10CM/I10", "")))
+        self.assertFalse(r["values"]["htn"]["found"])
+
+    def test_number_takes_the_latest_value_in_the_window(self):
+        r = run(45, events(("2020-05-20", "LOINC/8480-6", "150"), ("2020-05-28", "LOINC/8480-6", "132"), ("2020-01-01", "LOINC/8480-6", "190")))
+        self.assertEqual(r["values"]["sbp"]["value"], 132)
+        self.assertFalse(r["results"]["risk"]["value"])
+
+    def test_row_outside_the_window_is_reported_but_not_used(self):
+        r = run(45, events(("2018-01-01", "CPT4/93306", "")))
+        v = r["values"]["echo"]
+        self.assertFalse(v["found"])
+        self.assertEqual(v["earlier"]["time"], "2018-01-01")
+        self.assertTrue(r["results"]["tte"]["value"])        # no echo in the window, so the order is suggested
+
+    def test_recent_echo_turns_the_order_off(self):
+        r = run(45, events(("2020-03-01", "CPT4/93306", "")))
+        self.assertFalse(r["results"]["tte"]["value"])
+
+    def test_missing_number_never_meets_a_comparison(self):
+        r = run(None, [])
+        self.assertFalse(r["results"]["big"]["value"])
+        self.assertFalse(r["results"]["risk"]["value"])
+
+    def test_rule_without_conditions_is_false(self):
+        self.assertFalse(run(60, [])["results"]["empty"]["value"])
+
+    def test_what_if_overrides(self):
+        ev = events(("2020-03-01", "CPT4/93306", ""))
+        self.assertTrue(run(45, ev, {"echo": False})["results"]["tte"]["value"])
+        self.assertFalse(run(45, ev, {"m": 38.0})["results"]["tte"]["value"])
+        self.assertTrue(run(45, [], {"sbp": 150})["results"]["risk"]["value"])
+
+    def test_validate_finds_problems(self):
+        bad = json.loads(json.dumps(TINY))
+        bad["nodes"][4]["rule"]["conditions"] = [{"node": "tte", "op": "yes"}, {"node": "nope", "op": "yes"}, {"node": "m", "op": "~"}]
+        text = " | ".join(T.validate(bad))
+        for part in ("later stage", "unknown node nope", "unknown operator"):
+            self.assertIn(part, text)
+        loop = json.loads(json.dumps(TINY))
+        loop["nodes"][4]["rule"]["conditions"] = [{"node": "risk", "op": "yes"}]
+        loop["nodes"][5]["rule"]["conditions"] = [{"node": "big", "op": "yes"}]
+        self.assertTrue(any("cycle" in p for p in T.validate(loop)))
+
+
+class DemoCases(unittest.TestCase):
+    EXPECTED = {
+        "aneurysm": ["S4.order_tte", "S4.order_gated_cta", "S4.order_surveillance", "S4.refer_cardiology", "S4.refer_genetics"],
+        "dilation": ["S4.order_tte", "S4.order_ecg", "S4.order_surveillance", "S4.refer_cardiology"],
+        "normal": [],
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tree = T.load_tree(paths.TREE)
+
+    def test_shipped_tree(self):
+        self.assertEqual(T.validate(self.tree), [])
+        self.assertEqual([len(T.nodes_of(self.tree, s)) for s in (1, 2, 3, 4)], [4, 11, 10, 6])
+        for n in T.nodes_of(self.tree, 4):
+            self.assertIn(n["kind"], ("order", "referral"))
+
+    def test_suggested_actions(self):
+        for case, expected in self.EXPECTED.items():
+            meta, regions, ev = load_case(paths.DEMO / case)
+            plan = build_plan(self.tree, meta, regions, ev)
+            self.assertEqual(plan["summary"]["study_class"], case)
+            self.assertEqual([a["id"] for a in plan["suggested_actions"]], expected, case)
+            self.assertIn("Draft for clinician review", to_markdown(plan))
+
+    def test_aneurysm_sentence(self):
+        meta, regions, ev = load_case(paths.DEMO / "aneurysm")
+        s = build_plan(self.tree, meta, regions, ev)["summary"]["sentence"]
+        self.assertEqual(s[0], "Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve.")
+        self.assertTrue(s[1].startswith("Consider echocardiogram, ECG-gated CTA of the thoracic aorta"))
+
+    def test_scenarios_are_marked_fictitious(self):
+        for case in self.EXPECTED:
+            meta = json.loads((paths.DEMO / case / "case.json").read_text(encoding="utf-8"))
+            self.assertTrue(meta["patient"]["fictitious"])
+
+
+if __name__ == "__main__":
+    unittest.main()
