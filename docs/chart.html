@@ -112,18 +112,19 @@
   b.em { font-weight: 700; color: var(--navy); background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-position: 0 92%; background-size: 100% 42%; }
   .pending { color: var(--muted); font-style: italic; }
 
-  #popup { position: absolute; right: 18px; bottom: 14px; width: 440px; max-height: calc(100% - 28px); overflow-y: auto; background: #fff; border-radius: 8px; box-shadow: 0 12px 36px rgba(1,48,123,.38), 0 0 0 1px rgba(1,48,123,.2); z-index: 5; transition: transform .45s cubic-bezier(.2,1.2,.4,1), opacity .25s; }
-  #popup.off { transform: translateY(46px); opacity: 0; pointer-events: none; }
-  .ph { background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; padding: 9px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--cyan); }
+  #popup { position: absolute; right: 18px; bottom: 14px; display: flex; flex-direction: column; width: min(440px, calc(100% - 36px)); max-height: calc(100% - 28px); overflow: hidden; background: #fff; border-radius: 8px; box-shadow: 0 12px 36px rgba(1,48,123,.38), 0 0 0 1px rgba(1,48,123,.2); z-index: 5; }
+  #popup.off { visibility: hidden; pointer-events: none; }
+  .ph { flex: none; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; padding: 9px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--cyan); }
   #popup.no-flag .ic { background: var(--green); color: white; }
   .ph .ic { width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: var(--navy); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
   .ph .x { background: transparent; color: inherit; border: 0; margin-left: auto; opacity: .75; font-weight: 400; font-size: 15px; cursor: pointer; }
-  .pb { padding: 12px 16px 13px; }
+  .pb { min-height: 0; overflow-y: auto; padding: 12px 16px; }
   .ptext { font-size: 14.5px; line-height: 1.42; }
   .plist { margin: 10px 0 0; padding: 0; list-style: none; }
   .plist li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #EDEDED; font-size: 12.5px; }
   .plist .chip { min-width: 66px; text-align: center; }
-  .prow { display: flex; align-items: center; gap: 10px; position: sticky; bottom: 0; background: #fff; padding: 9px 0; }
+  .prow { flex: none; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); background: #fff; padding: 8px 16px; }
+  .prow .btn { display: inline-flex; align-items: center; min-height: 44px; touch-action: manipulation; }
   .prow .src { font-size: 10.5px; color: var(--muted); margin-right: auto; line-height: 1.3; }
 
   .drow { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 12px; border-bottom: 1px solid #E6E6E6; }
@@ -137,6 +138,14 @@
   .pill { width: 178px; height: 28px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
   tr.used td { background: var(--gold-l); }
   [hidden] { display: none !important; }
+  @media (min-width: 801px) and (max-width: 1179px) {
+    body { min-width: 0; }
+    .frame { grid-template-columns: 170px minmax(0, 1fr); }
+    .acts { overflow-x: auto; }
+    .act { flex: none; }
+    .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #v3d { grid-column: 1 / -1; height: 300px; }
+  }
   @media (max-width: 800px) {
     body { min-width: 0; }
     .appbar .ctx, .appbar .search, .appbar .right, .toolbar2, .banner, .foot { display: none; }
@@ -151,7 +160,7 @@
     .runbar { flex-wrap: wrap; padding: 8px 0 0; gap: 6px; }
     .grid3 { grid-template-columns: minmax(0, 1fr); }
     #v3d { height: 310px; }
-    #popup { position: fixed; inset: auto 8px 8px; width: auto; max-height: 65dvh; overflow: auto; }
+    #popup { position: fixed; inset: auto 8px max(8px, env(safe-area-inset-bottom)); width: auto; max-height: 65dvh; }
     .prow { flex-wrap: wrap; } .prow .src { flex-basis: 100%; } .btn { min-height: 34px; }
     .drow { gap: 5px; padding: 6px 2px; height: auto; flex-wrap: wrap; } .dname { width: auto; }
     .report-sheet { margin: 8px 0; } .report-tools .btn { white-space: normal; }
@@ -210,8 +219,15 @@
           <div class="pb">
             <div class="ptext" id="popText"></div>
             <ul class="plist" id="popList"></ul>
-            <div class="prow"><span class="src" id="popSrc"></span><a class="btn" id="whyBtn">See the reasoning</a><button class="btn p" id="sendBtn">Send to report</button></div>
           </div>
+          <form class="prow" id="sendReportForm" action="chart.html" method="get">
+            <input type="hidden" name="case" id="reportCase">
+            <input type="hidden" name="view" value="report">
+            <input type="hidden" name="done" value="1">
+            <input type="hidden" name="sent" value="1">
+            <span class="src" id="popSrc"></span><a class="btn" id="whyBtn">See the reasoning</a>
+            <button class="btn p" id="sendBtn" type="submit">Send to report</button>
+          </form>
         </div>
       </div>
 
@@ -540,6 +556,7 @@ function buildImaging() {
   $('popList').innerHTML = sum.actions.map(a => '<li><span class="chip ' + (ids[a].kind || 'order') + '">' + (ids[a].kind || 'action') + '</span>' + esc(ids[a].label) + '</li>').join('');
   $('popSrc').innerHTML = 'Tree ' + esc(TREE.version || '') + '<br>Draft for clinician review';
   $('whyBtn').href = 'pipeline.html?case=' + cs.id;
+  $('reportCase').value = cs.id;
   $('sendBtn').hidden = !noFlag && !sum.findings.length && !sum.actions.length;
   loadImages(s); loadMesh(s);
   if (viewer) { viewer.dispose(); viewer = null; viewerFor = null; }
@@ -654,7 +671,9 @@ function paint(now) {
   const showSuggestions = s.popup && (done || t >= K.pop);
   $('popup').classList.toggle('off', !showSuggestions);
   $('popup').inert = !showSuggestions;
-  $('sendBtn').textContent = s.sent ? 'Open report' : 'Send to report'; $('sendBtn').classList.toggle('g', s.sent); $('sendBtn').classList.toggle('p', !s.sent);
+  const sendLabel = s.sent ? 'Open report' : 'Send to report';
+  if ($('sendBtn').textContent !== sendLabel) $('sendBtn').textContent = sendLabel;
+  $('sendBtn').classList.toggle('g', s.sent); $('sendBtn').classList.toggle('p', !s.sent);
 
   // sidebar alert
   const al = $('alert'), nF = s.r.summary.findings.length;
@@ -686,12 +705,13 @@ $('runBtn').addEventListener('click', start);
 $('resetBtn').addEventListener('click', reset);
 $('sugBtn').addEventListener('click', () => { st().popup = true; });
 $('popX').addEventListener('click', () => { st().popup = false; });
-$('sendBtn').addEventListener('click', () => {
+$('sendReportForm').addEventListener('submit', event => {
   const s = st();
   if (s.phase === 'running') finish(s);
   if (!s.sent) { s.sent = true; s.reportStarted = performance.now(); }
   s.popup = false;
   setTab('report');
+  event.preventDefault();
 });
 $('imagesBtn').addEventListener('click', () => setTab('imaging'));
 $('reviewBtn').addEventListener('click', () => { st().popup = true; setTab('imaging'); });
