@@ -1,0 +1,5 @@
+image_id,region,region_label,region_name,axis,diameter_mm,dilation_threshold_mm,aneurysm_threshold_mm,class,study_class
+normal,sinus,1,Sinuses of Valsalva,long,23.84,40,45,normal,normal
+normal,ascending,2,Ascending aorta,short,22.55,40,45,normal,normal
+normal,arch,3,Aortic arch,long,19.32,35,40,normal,normal
+normal,descending,4,Descending thoracic aorta,short,16.21,35,40,normal,normal

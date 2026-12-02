@@ -1,0 +1,23 @@
+{
+  "case_id": "aneurysm",
+  "fictitious": true,
+  "patient": {
+    "name": "Gerald M. Whitcombe",
+    "tab": "Whitcombe, Gerald M.",
+    "initials": "GW",
+    "mrn": "DEMO-0482957",
+    "location": "ED-14",
+    "chief_complaint": "Shortness of breath",
+    "fictitious": true
+  },
+  "study": {
+    "description": "CT Angiogram Chest, PE Protocol",
+    "datetime": "2018-04-09T09:00",
+    "accession": "DEMO-IMG-6073"
+  },
+  "source": {
+    "dataset": "INSPECT",
+    "image_id": "PE452a659",
+    "note": "The segmentation was computed on this public INSPECT CT. The patient, the EHR and all dates are invented for the scenario."
+  }
+}

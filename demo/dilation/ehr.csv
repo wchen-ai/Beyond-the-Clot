@@ -1,0 +1,14 @@
+time,code,description,value,unit
+1972-01-18,DEMOGRAPHICS/birth_date,Date of birth,1972-01-18,
+1972-01-18,DEMOGRAPHICS/sex,Sex,Male,
+2016-09-02T08:40,VISIT/primary_care,Primary care visit,,
+2016-09-02T08:40,ICD10CM/I10,Essential (primary) hypertension,,
+2016-09-02T08:40,ICD10CM/E78.5,Hyperlipidemia,,
+2016-09-02T08:55,RXNORM/197361,Amlodipine 5 mg oral tablet,,
+2018-06-14T14:55,VISIT/urgent_care,Urgent care visit,,
+2018-06-14T15:02,LOINC/8480-6,Systolic blood pressure,155,mmHg
+2018-06-14T15:02,LOINC/8462-4,Diastolic blood pressure,106,mmHg
+2018-06-14T15:02,LOINC/8867-4,Heart rate,110,/min
+2018-06-14T15:40,LOINC/2160-0,Creatinine,0.9,mg/dL
+2018-06-14T15:40,LOINC/48065-7,D-dimer,1.8,mg/L FEU
+2018-06-14T16:37,CPT4/71275,CT angiography chest: the index study,,

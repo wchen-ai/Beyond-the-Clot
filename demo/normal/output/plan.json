@@ -1,0 +1,750 @@
+{
+ "case_id": "normal",
+ "patient": {
+  "name": "Maren Lindqvist",
+  "tab": "Lindqvist, Maren",
+  "initials": "ML",
+  "mrn": "DEMO-0460218",
+  "location": "ED-09",
+  "chief_complaint": "Chest pain",
+  "fictitious": true,
+  "sex": "Female",
+  "age": 32.5
+ },
+ "study": {
+  "description": "CT Angiogram Chest, PE Protocol",
+  "datetime": "2018-08-20T17:58",
+  "accession": "DEMO-IMG-6305"
+ },
+ "tree": {
+  "name": "Incidental thoracic aortic finding: demo tree",
+  "version": "demo-1.0"
+ },
+ "ehr_rows": 11,
+ "ehr_rows_before_ct": 10,
+ "stage_1": [
+  {
+   "id": "S1.root",
+   "label": "Aortic root diameter",
+   "unit": "mm",
+   "value": 23.84,
+   "found": true,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S1.ascending",
+   "label": "Ascending aorta diameter",
+   "unit": "mm",
+   "value": 22.55,
+   "found": true,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S1.arch",
+   "label": "Aortic arch diameter",
+   "unit": "mm",
+   "value": 19.32,
+   "found": true,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S1.descending",
+   "label": "Descending aorta diameter",
+   "unit": "mm",
+   "value": 16.21,
+   "found": true,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  }
+ ],
+ "stage_2": [
+  {
+   "id": "S2.age",
+   "label": "Age at the CT",
+   "unit": "y",
+   "value": 32.5,
+   "found": true,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.hypertension",
+   "label": "Hypertension",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.sbp",
+   "label": "Systolic blood pressure",
+   "unit": "mmHg",
+   "value": 118.0,
+   "found": true,
+   "evidence": {
+    "time": "2018-08-20T16:12",
+    "code": "LOINC/8480-6",
+    "description": "Systolic blood pressure",
+    "value": "118",
+    "unit": "mmHg"
+   },
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.bav",
+   "label": "Bicuspid aortic valve",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.family_history",
+   "label": "Family history of aortic disease",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.ctd",
+   "label": "Marfan or Ehlers-Danlos syndrome",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.known_taa",
+   "label": "Aortic aneurysm already diagnosed",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.prior_tte",
+   "label": "Echocardiogram in the last 12 months",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.prior_aortic_imaging",
+   "label": "Aortic CTA or MRA in the last 12 months",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.ecg",
+   "label": "12-lead ECG in the last 12 months",
+   "unit": null,
+   "value": true,
+   "found": true,
+   "evidence": {
+    "time": "2018-08-20T16:20",
+    "code": "CPT4/93000",
+    "description": "Electrocardiogram 12-lead",
+    "value": "",
+    "unit": ""
+   },
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.cardiology_visit",
+   "label": "Cardiology visit in the last 12 months",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  }
+ ],
+ "stage_3": [
+  {
+   "id": "S3.root_asc_dilated",
+   "label": "Root or ascending aorta dilated (≥ 40 mm)?",
+   "value": false,
+   "mode": "any",
+   "conditions": [
+    {
+     "node": "S1.root",
+     "op": ">=",
+     "value": 40,
+     "actual": 23.84,
+     "met": false,
+     "text": "Aortic root diameter 23.8 mm (needs >= 40)"
+    },
+    {
+     "node": "S1.ascending",
+     "op": ">=",
+     "value": 40,
+     "actual": 22.55,
+     "met": false,
+     "text": "Ascending aorta diameter 22.6 mm (needs >= 40)"
+    }
+   ]
+  },
+  {
+   "id": "S3.root_asc_aneurysm",
+   "label": "Root or ascending aneurysm (≥ 45 mm)?",
+   "value": false,
+   "mode": "any",
+   "conditions": [
+    {
+     "node": "S1.root",
+     "op": ">=",
+     "value": 45,
+     "actual": 23.84,
+     "met": false,
+     "text": "Aortic root diameter 23.8 mm (needs >= 45)"
+    },
+    {
+     "node": "S1.ascending",
+     "op": ">=",
+     "value": 45,
+     "actual": 22.55,
+     "met": false,
+     "text": "Ascending aorta diameter 22.6 mm (needs >= 45)"
+    }
+   ]
+  },
+  {
+   "id": "S3.arch_desc_dilated",
+   "label": "Arch or descending aorta dilated (≥ 35 mm)?",
+   "value": false,
+   "mode": "any",
+   "conditions": [
+    {
+     "node": "S1.arch",
+     "op": ">=",
+     "value": 35,
+     "actual": 19.32,
+     "met": false,
+     "text": "Aortic arch diameter 19.3 mm (needs >= 35)"
+    },
+    {
+     "node": "S1.descending",
+     "op": ">=",
+     "value": 35,
+     "actual": 16.21,
+     "met": false,
+     "text": "Descending aorta diameter 16.2 mm (needs >= 35)"
+    }
+   ]
+  },
+  {
+   "id": "S3.finding",
+   "label": "Any thoracic aortic dilation?",
+   "value": false,
+   "mode": "any",
+   "conditions": [
+    {
+     "node": "S3.root_asc_dilated",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Root or ascending aorta dilated (≥ 40 mm): no"
+    },
+    {
+     "node": "S3.arch_desc_dilated",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Arch or descending aorta dilated (≥ 35 mm): no"
+    }
+   ]
+  },
+  {
+   "id": "S3.new_finding",
+   "label": "Is the finding new?",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.finding",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Any thoracic aortic dilation: no"
+    },
+    {
+     "node": "S2.known_taa",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Aortic aneurysm already diagnosed: not found"
+    }
+   ]
+  },
+  {
+   "id": "S3.young_onset",
+   "label": "Aneurysm before age 60?",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.root_asc_aneurysm",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Root or ascending aneurysm (≥ 45 mm): no"
+    },
+    {
+     "node": "S2.age",
+     "op": "<",
+     "value": 60,
+     "actual": 32.5,
+     "met": true,
+     "text": "Age at the CT 32.5 y (needs < 60)"
+    }
+   ]
+  },
+  {
+   "id": "S3.heritable",
+   "label": "Risk factor for heritable aortic disease?",
+   "value": false,
+   "mode": "any",
+   "conditions": [
+    {
+     "node": "S3.young_onset",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Aneurysm before age 60: no"
+    },
+    {
+     "node": "S2.family_history",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Family history of aortic disease: not found"
+    },
+    {
+     "node": "S2.ctd",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Marfan or Ehlers-Danlos syndrome: not found"
+    }
+   ]
+  },
+  {
+   "id": "S3.bav_aortopathy",
+   "label": "Bicuspid valve with a dilated aorta?",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S2.bav",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Bicuspid aortic valve: not found"
+    },
+    {
+     "node": "S3.root_asc_dilated",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Root or ascending aorta dilated (≥ 40 mm): no"
+    }
+   ]
+  },
+  {
+   "id": "S3.bp_above_target",
+   "label": "Blood pressure above target (SBP ≥ 130)?",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.finding",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Any thoracic aortic dilation: no"
+    },
+    {
+     "node": "S2.sbp",
+     "op": ">=",
+     "value": 130,
+     "actual": 118.0,
+     "met": false,
+     "text": "Systolic blood pressure 118 mmHg (needs >= 130)"
+    }
+   ]
+  },
+  {
+   "id": "S3.specialist_followup",
+   "label": "Specialist aortic follow-up needed?",
+   "value": false,
+   "mode": "any",
+   "conditions": [
+    {
+     "node": "S3.root_asc_aneurysm",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Root or ascending aneurysm (≥ 45 mm): no"
+    },
+    {
+     "node": "S3.heritable",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Risk factor for heritable aortic disease: no"
+    },
+    {
+     "node": "S3.bav_aortopathy",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Bicuspid valve with a dilated aorta: no"
+    },
+    {
+     "node": "S3.bp_above_target",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Blood pressure above target (SBP ≥ 130): no"
+    }
+   ]
+  }
+ ],
+ "stage_4": [
+  {
+   "id": "S4.order_tte",
+   "label": "Order transthoracic echocardiogram",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.root_asc_dilated",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Root or ascending aorta dilated (≥ 40 mm): no"
+    },
+    {
+     "node": "S2.prior_tte",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Echocardiogram in the last 12 months: not found"
+    }
+   ],
+   "kind": "order",
+   "guideline": [
+    {
+     "id": "ACCAHA22-075",
+     "section": "6.4.3.1",
+     "cor": "1",
+     "loe": "C-LD",
+     "text": "In patients with a dilated thoracic aorta, a TTE is recommended at the time of diagnosis to assess aortic valve anatomy, aortic valve function, and thoracic aortic diameters."
+    }
+   ],
+   "note": null,
+   "because": [
+    "Echocardiogram in the last 12 months: not found"
+   ],
+   "missing": [
+    "Root or ascending aorta dilated (≥ 40 mm): no"
+   ]
+  },
+  {
+   "id": "S4.order_gated_cta",
+   "label": "Order ECG-gated CT angiography of the thoracic aorta",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.root_asc_aneurysm",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Root or ascending aneurysm (≥ 45 mm): no"
+    },
+    {
+     "node": "S2.prior_aortic_imaging",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Aortic CTA or MRA in the last 12 months: not found"
+    }
+   ],
+   "kind": "order",
+   "guideline": [
+    {
+     "id": "ACCAHA22-003",
+     "section": "3.1",
+     "cor": "1",
+     "loe": "C-EO",
+     "text": "In patients with known or suspected aortic disease, when performing CT or MR imaging, it is recommended that the root and ascending aortic diameters be measured from inner-edge to inner-edge, using an electrocardiographic-synchronized technique."
+    },
+    {
+     "id": "ACCAHA22-076",
+     "section": "6.4.3.1",
+     "cor": "2a",
+     "loe": "C-LD",
+     "text": "In patients with a dilated thoracic aorta, a CT or MRI at the time of diagnosis is reasonable to assess thoracic aortic anatomy and diameters."
+    }
+   ],
+   "note": "The index CT pulmonary angiogram is not ECG-gated, so root and ascending diameters need confirmation.",
+   "because": [
+    "Aortic CTA or MRA in the last 12 months: not found"
+   ],
+   "missing": [
+    "Root or ascending aneurysm (≥ 45 mm): no"
+   ]
+  },
+  {
+   "id": "S4.order_ecg",
+   "label": "Order 12-lead ECG",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.finding",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Any thoracic aortic dilation: no"
+    },
+    {
+     "node": "S2.hypertension",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Hypertension: not found"
+    },
+    {
+     "node": "S2.ecg",
+     "op": "no",
+     "value": null,
+     "actual": true,
+     "met": false,
+     "text": "12-lead ECG in the last 12 months: yes"
+    }
+   ],
+   "kind": "order",
+   "guideline": [],
+   "note": "Baseline cardiac evaluation in a hypertensive patient. Local practice; the aortic guideline has no ECG recommendation.",
+   "because": [],
+   "missing": [
+    "Any thoracic aortic dilation: no",
+    "Hypertension: not found",
+    "12-lead ECG in the last 12 months: yes"
+   ]
+  },
+  {
+   "id": "S4.order_surveillance",
+   "label": "Order follow-up aortic imaging in 6 to 12 months",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.new_finding",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Is the finding new: no"
+    }
+   ],
+   "kind": "order",
+   "guideline": [
+    {
+     "id": "ACCAHA22-077",
+     "section": "6.4.3.1",
+     "cor": "2a",
+     "loe": "C-LD",
+     "text": "In patients with a dilated thoracic aorta, follow-up imaging (with TTE, CT, or MRI, as appropriate based on individual anatomy) in 6 to 12 months is reasonable to determine the rate of aortic enlargement; if stable, surveillance imaging every 6 to 24 months (depending on aortic diameter) is reasonable."
+    }
+   ],
+   "note": null,
+   "because": [],
+   "missing": [
+    "Is the finding new: no"
+   ]
+  },
+  {
+   "id": "S4.refer_cardiology",
+   "label": "Refer to cardiology (aortic clinic)",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.specialist_followup",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Specialist aortic follow-up needed: no"
+    },
+    {
+     "node": "S2.cardiology_visit",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Cardiology visit in the last 12 months: not found"
+    }
+   ],
+   "kind": "referral",
+   "guideline": [
+    {
+     "id": "ACCAHA22-063",
+     "section": "6.4.1.1",
+     "cor": "1",
+     "loe": "B-NR",
+     "text": "In patients with TAA and an average systolic BP (SBP) of ≥130 mm Hg or an average diastolic BP (DBP) of ≥80 mm Hg, the use of antihypertensive medications is recommended to reduce risk of cardiovascular events."
+    },
+    {
+     "id": "ACCAHA22-052",
+     "section": "6.1.3.1",
+     "cor": "1",
+     "loe": "C-LD",
+     "text": "In patients with a BAV and a diameter of the aortic root, ascending aorta, or both of ≥4.0 cm, lifelong surveillance imaging of the aortic root and ascending aorta by TTE, CT, or MRI is recommended at an interval dependent on aortic diameter and rate of growth."
+    }
+   ],
+   "note": null,
+   "because": [
+    "Cardiology visit in the last 12 months: not found"
+   ],
+   "missing": [
+    "Specialist aortic follow-up needed: no"
+   ]
+  },
+  {
+   "id": "S4.refer_genetics",
+   "label": "Refer to medical genetics",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.root_asc_aneurysm",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Root or ascending aneurysm (≥ 45 mm): no"
+    },
+    {
+     "node": "S3.heritable",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Risk factor for heritable aortic disease: no"
+    }
+   ],
+   "kind": "referral",
+   "guideline": [
+    {
+     "id": "ACCAHA22-012",
+     "section": "6.1.2.1",
+     "cor": "1",
+     "loe": "B-NR",
+     "text": "In patients with aortic root/ascending aortic aneurysms or aortic dissection and risk factors for HTAD (Table 8, Figure 17), genetic testing to identify pathogenic/likely pathogenic variants (ie, mutations) is recommended."
+    }
+   ],
+   "note": null,
+   "because": [],
+   "missing": [
+    "Root or ascending aneurysm (≥ 45 mm): no",
+    "Risk factor for heritable aortic disease: no"
+   ]
+  }
+ ],
+ "summary": {
+  "regions": [
+   {
+    "id": "S1.root",
+    "region": "sinus",
+    "name": "aortic root",
+    "diameter_mm": 23.84,
+    "class": "normal"
+   },
+   {
+    "id": "S1.ascending",
+    "region": "ascending",
+    "name": "ascending aorta",
+    "diameter_mm": 22.55,
+    "class": "normal"
+   },
+   {
+    "id": "S1.arch",
+    "region": "arch",
+    "name": "aortic arch",
+    "diameter_mm": 19.32,
+    "class": "normal"
+   },
+   {
+    "id": "S1.descending",
+    "region": "descending",
+    "name": "descending aorta",
+    "diameter_mm": 16.21,
+    "class": "normal"
+   }
+  ],
+  "study_class": "normal",
+  "findings": [],
+  "history": [],
+  "actions": [],
+  "sentence": [
+   "No thoracic aortic dilation (aortic root 23.8 mm, ascending aorta 22.6 mm, aortic arch 19.3 mm, descending aorta 16.2 mm).",
+   "No aortic follow-up suggested."
+  ]
+ },
+ "suggested_actions": [],
+ "disclaimer": "Simplified demonstration tree. Thresholds, bindings and guideline links are a draft for clinician review, not clinical advice."
+}

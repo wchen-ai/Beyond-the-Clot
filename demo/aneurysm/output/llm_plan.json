@@ -1,0 +1,190 @@
+{
+ "case_id": "aneurysm",
+ "model": "claude-opus-5-5",
+ "status": "ok",
+ "text": "{\"questions\":[{\"id\":\"S3.root_asc_dilated\",\"answer\":\"yes\",\"reason\":\"Aortic root measures 45.8 mm, which is ≥40 mm; the ascending aorta is 32.4 mm.\"},{\"id\":\"S3.root_asc_aneurysm\",\"answer\":\"yes\",\"reason\":\"Aortic root of 45.8 mm meets the ≥45 mm threshold, although the measurement comes from a non-gated study.\"},{\"id\":\"S3.arch_desc_dilated\",\"answer\":\"no\",\"reason\":\"Arch 29.8 mm and descending 28.5 mm are both below 35 mm.\"},{\"id\":\"S3.finding\",\"answer\":\"yes\",\"reason\":\"Root dilation is present.\"},{\"id\":\"S3.new_finding\",\"answer\":\"yes\",\"reason\":\"The record shows no prior thoracic aortic aneurysm diagnosis before this CT.\"},{\"id\":\"S3.young_onset\",\"answer\":\"yes\",\"reason\":\"Root aneurysm identified at age 38.4, which is before age 60.\"},{\"id\":\"S3.heritable\",\"answer\":\"yes\",\"reason\":\"Young-onset aneurysm meets the criterion; family history and Marfan/Ehlers-Danlos are not found in the record.\"},{\"id\":\"S3.bav_aortopathy\",\"answer\":\"yes\",\"reason\":\"Bicuspid aortic valve was diagnosed in 2015 and the root is dilated at 45.8 mm.\"},{\"id\":\"S3.bp_above_target\",\"answer\":\"yes\",\"reason\":\"SBP 165 mmHg on the CT date, with dilation present.\"},{\"id\":\"S3.specialist_followup\",\"answer\":\"yes\",\"reason\":\"Root aneurysm, heritable risk, BAV aortopathy and elevated BP are all present.\"}],\"actions\":[{\"id\":\"S4.order_tte\",\"decision\":\"recommend\",\"priority\":\"high\",\"reason\":\"Dilated root with BAV, and the last echo was in 2015; TTE is needed to assess valve function and root/ascending diameters.\"},{\"id\":\"S4.order_gated_cta\",\"decision\":\"recommend\",\"priority\":\"high\",\"reason\":\"The 45.8 mm root was measured on a non-gated PE study and needs ECG-gated confirmation; there is no aortic CTA/MRA in the past 12 months.\"},{\"id\":\"S4.order_ecg\",\"decision\":\"not_now\",\"priority\":\"low\",\"reason\":\"A 12-lead ECG was already done on 2018-04-09.\"},{\"id\":\"S4.order_surveillance\",\"decision\":\"recommend\",\"priority\":\"medium\",\"reason\":\"This is a new finding; follow-up imaging in 6-12 months will establish the growth rate, after baseline TTE and gated CTA.\"},{\"id\":\"S4.refer_cardiology\",\"decision\":\"recommend\",\"priority\":\"high\",\"reason\":\"BAV aortopathy with a 45.8 mm root and uncontrolled SBP 165 need aortic clinic care; there is no cardiology visit in the last 12 months.\"},{\"id\":\"S4.refer_genetics\",\"decision\":\"recommend\",\"priority\":\"medium\",\"reason\":\"Root aneurysm at age 38 is a heritable thoracic aortic disease risk factor, so genetic testing is recommended.\"}],\"impression\":\"Aortic root dilation to 45.8 mm (non-gated CTA; ascending 32.4 mm, arch and descending normal) in a 38-year-old with bicuspid aortic valve and hypertension (SBP 165). Recommend TTE and ECG-gated CTA for confirmation, cardiology aortic clinic referral, genetics evaluation, and surveillance imaging in 6-12 months.\",\"note_for_reviewer\":\"The 45.8 mm root is from a non-gated PE-protocol study and sits just above the 45 mm aneurysm threshold; motion artifact or outer-edge measurement could overestimate it. The aneurysm-dependent answers (young onset, heritable, genetics referral) should be confirmed on gated imaging. BAV is itself a known cause of root dilation, so a heritable syndrome is less certain than the criterion implies; I still applied the criterion. Family history and connective tissue disease are only 'not found', not documented as negative. BP should be addressed promptly.\"}",
+ "served_model": "claude-opus-5-5",
+ "input_tokens": 3950,
+ "output_tokens": 1396,
+ "latency_s": 16.1,
+ "output": {
+  "questions": [
+   {
+    "id": "S3.root_asc_dilated",
+    "answer": "yes",
+    "reason": "Aortic root measures 45.8 mm, which is ≥40 mm; the ascending aorta is 32.4 mm."
+   },
+   {
+    "id": "S3.root_asc_aneurysm",
+    "answer": "yes",
+    "reason": "Aortic root of 45.8 mm meets the ≥45 mm threshold, although the measurement comes from a non-gated study."
+   },
+   {
+    "id": "S3.arch_desc_dilated",
+    "answer": "no",
+    "reason": "Arch 29.8 mm and descending 28.5 mm are both below 35 mm."
+   },
+   {
+    "id": "S3.finding",
+    "answer": "yes",
+    "reason": "Root dilation is present."
+   },
+   {
+    "id": "S3.new_finding",
+    "answer": "yes",
+    "reason": "The record shows no prior thoracic aortic aneurysm diagnosis before this CT."
+   },
+   {
+    "id": "S3.young_onset",
+    "answer": "yes",
+    "reason": "Root aneurysm identified at age 38.4, which is before age 60."
+   },
+   {
+    "id": "S3.heritable",
+    "answer": "yes",
+    "reason": "Young-onset aneurysm meets the criterion; family history and Marfan/Ehlers-Danlos are not found in the record."
+   },
+   {
+    "id": "S3.bav_aortopathy",
+    "answer": "yes",
+    "reason": "Bicuspid aortic valve was diagnosed in 2015 and the root is dilated at 45.8 mm."
+   },
+   {
+    "id": "S3.bp_above_target",
+    "answer": "yes",
+    "reason": "SBP 165 mmHg on the CT date, with dilation present."
+   },
+   {
+    "id": "S3.specialist_followup",
+    "answer": "yes",
+    "reason": "Root aneurysm, heritable risk, BAV aortopathy and elevated BP are all present."
+   }
+  ],
+  "actions": [
+   {
+    "id": "S4.order_tte",
+    "decision": "recommend",
+    "priority": "high",
+    "reason": "Dilated root with BAV, and the last echo was in 2015; TTE is needed to assess valve function and root/ascending diameters."
+   },
+   {
+    "id": "S4.order_gated_cta",
+    "decision": "recommend",
+    "priority": "high",
+    "reason": "The 45.8 mm root was measured on a non-gated PE study and needs ECG-gated confirmation; there is no aortic CTA/MRA in the past 12 months."
+   },
+   {
+    "id": "S4.order_ecg",
+    "decision": "not_now",
+    "priority": "low",
+    "reason": "A 12-lead ECG was already done on 2018-04-09."
+   },
+   {
+    "id": "S4.order_surveillance",
+    "decision": "recommend",
+    "priority": "medium",
+    "reason": "This is a new finding; follow-up imaging in 6-12 months will establish the growth rate, after baseline TTE and gated CTA."
+   },
+   {
+    "id": "S4.refer_cardiology",
+    "decision": "recommend",
+    "priority": "high",
+    "reason": "BAV aortopathy with a 45.8 mm root and uncontrolled SBP 165 need aortic clinic care; there is no cardiology visit in the last 12 months."
+   },
+   {
+    "id": "S4.refer_genetics",
+    "decision": "recommend",
+    "priority": "medium",
+    "reason": "Root aneurysm at age 38 is a heritable thoracic aortic disease risk factor, so genetic testing is recommended."
+   }
+  ],
+  "impression": "Aortic root dilation to 45.8 mm (non-gated CTA; ascending 32.4 mm, arch and descending normal) in a 38-year-old with bicuspid aortic valve and hypertension (SBP 165). Recommend TTE and ECG-gated CTA for confirmation, cardiology aortic clinic referral, genetics evaluation, and surveillance imaging in 6-12 months.",
+  "note_for_reviewer": "The 45.8 mm root is from a non-gated PE-protocol study and sits just above the 45 mm aneurysm threshold; motion artifact or outer-edge measurement could overestimate it. The aneurysm-dependent answers (young onset, heritable, genetics referral) should be confirmed on gated imaging. BAV is itself a known cause of root dilation, so a heritable syndrome is less certain than the criterion implies; I still applied the criterion. Family history and connective tissue disease are only 'not found', not documented as negative. BP should be addressed promptly."
+ },
+ "agreement": {
+  "S3.root_asc_dilated": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.root_asc_aneurysm": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.arch_desc_dilated": {
+   "tree": false,
+   "llm": "no",
+   "agree": true
+  },
+  "S3.finding": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.new_finding": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.young_onset": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.heritable": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.bav_aortopathy": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.bp_above_target": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S3.specialist_followup": {
+   "tree": true,
+   "llm": "yes",
+   "agree": true
+  },
+  "S4.order_tte": {
+   "tree": true,
+   "llm": "recommend",
+   "agree": true
+  },
+  "S4.order_gated_cta": {
+   "tree": true,
+   "llm": "recommend",
+   "agree": true
+  },
+  "S4.order_ecg": {
+   "tree": false,
+   "llm": "not_now",
+   "agree": true
+  },
+  "S4.order_surveillance": {
+   "tree": true,
+   "llm": "recommend",
+   "agree": true
+  },
+  "S4.refer_cardiology": {
+   "tree": true,
+   "llm": "recommend",
+   "agree": true
+  },
+  "S4.refer_genetics": {
+   "tree": true,
+   "llm": "recommend",
+   "agree": true
+  }
+ },
+ "prompt": {
+  "system": "You support a clinical team that follows up incidental thoracic aortic findings seen on chest CT. You reason over a small decision tree for one patient. The tree's nodes are given to you. Your output is a draft for clinician review: nothing you write is ordered, and a clinician decides every item.\n\nRules:\n- Use only the facts given. A fact marked \"not found\" means the record does not show it; do not assume it is present.\n- Answer every Stage 3 question and decide every Stage 4 action. Choose only among the listed actions.\n- Where a node gives a criterion, apply it. If your clinical judgement differs from a criterion, still apply it and say so in note_for_reviewer.\n- Keep each reason to one or two sentences, specific to this patient.\n- Return only the JSON object the schema asks for.",
+  "user": "PATIENT\nIndex study: CT Angiogram Chest, PE Protocol (not ECG-gated), 2018-04-09 09:00\n\nSTAGE 1 · MEASUREMENT (automated, from the CT)\n- S1.root | Aortic root diameter: 45.8 mm\n- S1.ascending | Ascending aorta diameter: 32.4 mm\n- S1.arch | Aortic arch diameter: 29.8 mm\n- S1.descending | Descending aorta diameter: 28.5 mm\n\nSTAGE 2 · EHR RETRIEVAL (from the record before the CT)\n- S2.age | Age at the CT: 38.4 y\n- S2.hypertension | Hypertension: yes (2015-03-12, ICD10CM/I10 Essential (primary) hypertension)\n- S2.sbp | Systolic blood pressure: 165 mmHg (2018-04-09, LOINC/8480-6 Systolic blood pressure)\n- S2.bav | Bicuspid aortic valve: yes (2015-03-26, ICD10CM/Q23.1 Bicuspid aortic valve)\n- S2.family_history | Family history of aortic disease: not found\n- S2.ctd | Marfan or Ehlers-Danlos syndrome: not found\n- S2.known_taa | Aortic aneurysm already diagnosed: not found\n- S2.prior_tte | Echocardiogram in the last 12 months: not found (last 2015-03-26, outside the lookback window)\n- S2.prior_aortic_imaging | Aortic CTA or MRA in the last 12 months: not found\n- S2.ecg | 12-lead ECG in the last 12 months: yes (2018-04-09, CPT4/93000 Electrocardiogram 12-lead)\n- S2.cardiology_visit | Cardiology visit in the last 12 months: not found\n\nSTAGE 3 · QUESTIONS TO ANSWER\n- S3.root_asc_dilated | Root or ascending aorta dilated (≥ 40 mm)? | criterion: ANY of [S1.root >= 40; S1.ascending >= 40]\n- S3.root_asc_aneurysm | Root or ascending aneurysm (≥ 45 mm)? | criterion: ANY of [S1.root >= 45; S1.ascending >= 45]\n- S3.arch_desc_dilated | Arch or descending aorta dilated (≥ 35 mm)? | criterion: ANY of [S1.arch >= 35; S1.descending >= 35]\n- S3.finding | Any thoracic aortic dilation? | criterion: ANY of [S3.root_asc_dilated is yes; S3.arch_desc_dilated is yes]\n- S3.new_finding | Is the finding new? | criterion: ALL of [S3.finding is yes; S2.known_taa is no / not found] | note: New means no thoracic aortic aneurysm diagnosis in the record before the CT.\n- S3.young_onset | Aneurysm before age 60? | criterion: ALL of [S3.root_asc_aneurysm is yes; S2.age < 60]\n- S3.heritable | Risk factor for heritable aortic disease? | criterion: ANY of [S3.young_onset is yes; S2.family_history is yes; S2.ctd is yes] | note: Risk factors for heritable thoracic aortic disease (guideline Table 8): onset before 60, family history, syndromic features.\n- S3.bav_aortopathy | Bicuspid valve with a dilated aorta? | criterion: ALL of [S2.bav is yes; S3.root_asc_dilated is yes]\n- S3.bp_above_target | Blood pressure above target (SBP ≥ 130)? | criterion: ALL of [S3.finding is yes; S2.sbp >= 130]\n- S3.specialist_followup | Specialist aortic follow-up needed? | criterion: ANY of [S3.root_asc_aneurysm is yes; S3.heritable is yes; S3.bav_aortopathy is yes; S3.bp_above_target is yes]\n\nSTAGE 4 · ACTIONS TO DECIDE (choose only among these)\n- S4.order_tte | order | Order transthoracic echocardiogram | criterion: ALL of [S3.root_asc_dilated is yes; S2.prior_tte is no / not found] | guideline §6.4.3.1 COR 1 LOE C-LD: \"In patients with a dilated thoracic aorta, a TTE is recommended at the time of diagnosis to assess aortic valve anatomy, aortic valve function, and thoracic aortic diameters.\"\n- S4.order_gated_cta | order | Order ECG-gated CT angiography of the thoracic aorta | criterion: ALL of [S3.root_asc_aneurysm is yes; S2.prior_aortic_imaging is no / not found] | note: The index CT pulmonary angiogram is not ECG-gated, so root and ascending diameters need confirmation. | guideline §3.1 COR 1 LOE C-EO: \"In patients with known or suspected aortic disease, when performing CT or MR imaging, it is recommended that the root and ascending aortic diameters be measured from inner-edge to inner-edge, using an electrocardiographic-synchronized technique.\" | guideline §6.4.3.1 COR 2a LOE C-LD: \"In patients with a dilated thoracic aorta, a CT or MRI at the time of diagnosis is reasonable to assess thoracic aortic anatomy and diameters.\"\n- S4.order_ecg | order | Order 12-lead ECG | criterion: ALL of [S3.finding is yes; S2.hypertension is yes; S2.ecg is no / not found] | note: Baseline cardiac evaluation in a hypertensive patient. Local practice; the aortic guideline has no ECG recommendation.\n- S4.order_surveillance | order | Order follow-up aortic imaging in 6 to 12 months | criterion: ALL of [S3.new_finding is yes] | guideline §6.4.3.1 COR 2a LOE C-LD: \"In patients with a dilated thoracic aorta, follow-up imaging (with TTE, CT, or MRI, as appropriate based on individual anatomy) in 6 to 12 months is reasonable to determine the rate of aortic enlargement; if stable, surveillance imaging every 6 to 24 months (depending on aortic diameter) is reasonable.\"\n- S4.refer_cardiology | referral | Refer to cardiology (aortic clinic) | criterion: ALL of [S3.specialist_followup is yes; S2.cardiology_visit is no / not found] | guideline §6.4.1.1 COR 1 LOE B-NR: \"In patients with TAA and an average systolic BP (SBP) of ≥130 mm Hg or an average diastolic BP (DBP) of ≥80 mm Hg, the use of antihypertensive medications is recommended to reduce risk of cardiovascular events.\" | guideline §6.1.3.1 COR 1 LOE C-LD: \"In patients with a BAV and a diameter of the aortic root, ascending aorta, or both of ≥4.0 cm, lifelong surveillance imaging of the aortic root and ascending aorta by TTE, CT, or MRI is recommended at an interval dependent on aortic diameter and rate of growth.\"\n- S4.refer_genetics | referral | Refer to medical genetics | criterion: ALL of [S3.root_asc_aneurysm is yes; S3.heritable is yes] | guideline §6.1.2.1 COR 1 LOE B-NR: \"In patients with aortic root/ascending aortic aneurysms or aortic dissection and risk factors for HTAD (Table 8, Figure 17), genetic testing to identify pathogenic/likely pathogenic variants (ie, mutations) is recommended.\"\n\nTASK\n1. questions: for every Stage 3 node, give answer (yes, no or uncertain) and reason.\n2. actions: for every Stage 4 node, give decision (recommend or not_now), priority (high, medium or low; use low with not_now) and reason.\n3. impression: one or two sentences for the radiology report impression: the finding, the relevant history and the suggested follow-up.\n4. note_for_reviewer: gaps in the record, or points where your judgement differs from a criterion. Use an empty string if there are none."
+ }
+}

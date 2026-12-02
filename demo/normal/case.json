@@ -1,0 +1,23 @@
+{
+  "case_id": "normal",
+  "fictitious": true,
+  "patient": {
+    "name": "Maren Lindqvist",
+    "tab": "Lindqvist, Maren",
+    "initials": "ML",
+    "mrn": "DEMO-0460218",
+    "location": "ED-09",
+    "chief_complaint": "Chest pain",
+    "fictitious": true
+  },
+  "study": {
+    "description": "CT Angiogram Chest, PE Protocol",
+    "datetime": "2018-08-20T17:58",
+    "accession": "DEMO-IMG-6305"
+  },
+  "source": {
+    "dataset": "INSPECT",
+    "image_id": "PE45299e1",
+    "note": "The segmentation was computed on this public INSPECT CT. The patient, the EHR and all dates are invented for the scenario."
+  }
+}

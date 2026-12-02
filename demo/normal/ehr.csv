@@ -1,0 +1,12 @@
+time,code,description,value,unit
+1986-03-07,DEMOGRAPHICS/birth_date,Date of birth,1986-03-07,
+1986-03-07,DEMOGRAPHICS/sex,Sex,Female,
+2017-05-15T13:30,VISIT/primary_care,Primary care visit,,
+2017-05-15T13:35,LOINC/8480-6,Systolic blood pressure,112,mmHg
+2018-08-20T16:05,VISIT/emergency,Emergency department visit,,
+2018-08-20T16:12,LOINC/8480-6,Systolic blood pressure,118,mmHg
+2018-08-20T16:12,LOINC/8462-4,Diastolic blood pressure,72,mmHg
+2018-08-20T16:12,LOINC/8867-4,Heart rate,96,/min
+2018-08-20T16:20,CPT4/93000,Electrocardiogram 12-lead,,
+2018-08-20T16:45,LOINC/2160-0,Creatinine,0.6,mg/dL
+2018-08-20T17:58,CPT4/71275,CT angiography chest: the index study,,

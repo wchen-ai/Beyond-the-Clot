@@ -1,0 +1,18 @@
+time,code,description,value,unit
+1979-11-02,DEMOGRAPHICS/birth_date,Date of birth,1979-11-02,
+1979-11-02,DEMOGRAPHICS/sex,Sex,Male,
+2015-03-12T10:20,VISIT/primary_care,Primary care visit,,
+2015-03-12T10:20,ICD10CM/I10,Essential (primary) hypertension,,
+2015-03-26T14:05,CPT4/93306,Transthoracic echocardiogram,,
+2015-03-26T14:05,ICD10CM/Q23.1,Bicuspid aortic valve,,
+2017-11-08T09:15,VISIT/primary_care,Primary care visit,,
+2017-11-08T09:20,LOINC/8480-6,Systolic blood pressure,148,mmHg
+2017-11-08T09:20,LOINC/8462-4,Diastolic blood pressure,92,mmHg
+2017-11-08T09:30,RXNORM/979492,Losartan 50 mg oral tablet,,
+2018-04-09T07:12,VISIT/emergency,Emergency department visit,,
+2018-04-09T07:20,LOINC/8480-6,Systolic blood pressure,165,mmHg
+2018-04-09T07:20,LOINC/8462-4,Diastolic blood pressure,84,mmHg
+2018-04-09T07:20,LOINC/8867-4,Heart rate,85,/min
+2018-04-09T07:31,CPT4/93000,Electrocardiogram 12-lead,,
+2018-04-09T07:48,LOINC/2160-0,Creatinine,0.76,mg/dL
+2018-04-09T09:00,CPT4/71275,CT angiography chest: the index study,,
