@@ -96,10 +96,10 @@
   #reportMeasures { margin: 12px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 20px; }
   #reportMeasures div { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   #reportMeasures dt { color: var(--muted); font-size: 12px; } #reportMeasures dd { margin: 3px 0; font-weight: 700; }
-  .report-lines { display: grid; gap: 6px; margin: 16px 0; }
-  .report-lines span { height: 4px; border-radius: 2px; background: #d7dadd; }
-  .report-lines + h2 { margin-top: 16px; }
-  #insIn { min-height: 4em; font-size: 16px; line-height: 1.55; padding: 12px 16px; border-left: 4px solid var(--cyan); background: var(--blue-l); }
+  .impression-body { display: grid; gap: 20px; padding: 18px 16px; border-left: 4px solid var(--cyan); background: var(--blue-l); }
+  .report-lines { display: grid; gap: 10px; }
+  .report-lines span { height: 6px; border-radius: 3px; background: #cbd1d5; }
+  #insIn { min-height: 4em; font-size: 16px; line-height: 1.55; }
   #insIn.writing::after { content: "▏"; color: var(--blue); }
   .report-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   #followupTitle { color: var(--navy); margin: 0 0 8px; font-size: 26px; }
@@ -239,13 +239,15 @@
           <h1 id="reportTitle" tabindex="-1">Radiology report</h1>
           <div id="reportContext"></div>
           <div id="reportFindings"><h2>Aortic measurements</h2><dl id="reportMeasures"></dl></div>
-          <div class="report-lines" aria-hidden="true">
-            <span style="width: 94%"></span><span style="width: 88%"></span><span style="width: 61%"></span>
-          </div>
           <h2>Impression <span class="muted small">· Draft for review</span></h2>
-          <div id="insIn"></div>
-          <div class="report-lines" aria-hidden="true">
-            <span style="width: 89%"></span><span style="width: 95%"></span><span style="width: 54%"></span>
+          <div class="impression-body">
+            <div class="report-lines" aria-hidden="true">
+              <span style="width: 98%"></span><span style="width: 92%"></span><span style="width: 70%"></span>
+            </div>
+            <div id="insIn"></div>
+            <div class="report-lines" aria-hidden="true">
+              <span style="width: 93%"></span><span style="width: 98%"></span><span style="width: 65%"></span>
+            </div>
           </div>
           <div class="report-tools">
             <button class="btn p" id="followupBtn" hidden>Simulate follow-up</button>
