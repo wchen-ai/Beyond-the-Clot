@@ -18,7 +18,7 @@ This is the RSNA hackathon version: a small, readable tree (4 + 12 + 8 + 11 node
 
 [Start the live demo with Patient A](https://wchen-ai.github.io/Beyond-the-Clot/submission/). After the scan, choose **Send to report**, then **Simulate follow-up**. Select Patient B to see the normal result.
 
-[Walkthrough slides (PDF)](https://wchen-ai.github.io/Beyond-the-Clot/submission/walkthrough.pdf) · [Project picture (JPEG)](https://wchen-ai.github.io/Beyond-the-Clot/submission/project-picture.jpg)
+[Video or slides](https://github.com/wchen-ai/Beyond-the-Clot/tree/main/docs/submission/video-or-slides) · [Project picture (JPEG)](https://wchen-ai.github.io/Beyond-the-Clot/submission/project-picture.jpg)
 
 | Page | What it shows |
 |---|---|
