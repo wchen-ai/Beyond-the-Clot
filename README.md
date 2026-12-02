@@ -14,6 +14,8 @@ The output is a **draft for clinician review**. The EHR and follow-up dashboard 
 This is the RSNA hackathon version: a small, readable tree (4 + 12 + 9 + 12 nodes) and two scenario cases
 (Patient A with a root aneurysm and Patient B with normal aortic measurements). It is a demonstration, not a clinical product.
 
+We keep the full engine private because of a data use agreement (DUA).
+
 ## Live demo
 
 [Open the live demo](https://wchen-ai.github.io/Beyond-the-Clot/submission/). Choose **Start live demo** to open Patient A. After the scan, choose **Send to report**, then **Simulate follow-up**. Select a milestone in the **Follow-up** tab to see the referrals and six-month CT progress. Select Patient B to see the normal result.
