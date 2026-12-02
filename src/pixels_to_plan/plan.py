@@ -24,11 +24,12 @@ def build_plan(tree, meta, regions, events, overrides=None):
         for n in T.nodes_of(tree, stage):
             res = results[n["id"]]
             item = {"id": n["id"], "label": n["label"], "value": res["value"], "mode": res["mode"],
-                    "conditions": [{**c, "text": T.condition_text(tree, c)} for c in res["conditions"]]}
+                    "conditions": [{**c, "text": ("Either site · " if c.get("alternative") else "") + T.condition_text(tree, c)} for c in res["conditions"]]}
             if stage == 4:
+                has_site = any(c.get("alternative") and c["met"] for c in item["conditions"])
                 item.update(kind=n.get("kind"), guideline=n.get("guideline", []), note=n.get("note"),
                             because=[c["text"] for c in item["conditions"] if c["met"]],
-                            missing=[c["text"] for c in item["conditions"] if not c["met"]])
+                            missing=[c["text"] for c in item["conditions"] if not c["met"] and not (has_site and c.get("alternative"))])
             out.append(item)
         return out
 
@@ -63,8 +64,8 @@ def to_markdown(plan):
          f"- Tree: {p['tree']['name']} ({p['tree']['version']})",
          f"- EHR: {p['ehr_rows_before_ct']} of {p['ehr_rows']} rows are before the CT", "",
          "## Summary", "", " ".join(p["summary"]["sentence"]), "",
-         "## Suggested orders and referrals", ""]
-    fired = [a for a in p["stage_4"] if a["value"]]
+         "## Suggested follow-up", ""]
+    fired = [a for a in p["stage_4"] if a["value"] and a["kind"] != "routing"]
     if not fired:
         L.append("None.")
     for a in fired:
@@ -77,8 +78,15 @@ def to_markdown(plan):
             L.append(f"- Note: {a['note']}")
         L.append("")
     L += ["", "## Not suggested", ""]
-    rest = [a for a in p["stage_4"] if not a["value"]]
-    L += [f"- {a['label']}: {'; '.join(a['missing']) or 'no rule'}" for a in rest] or ["None."]
+    rest = [a for a in p["stage_4"] if not a["value"] and a["kind"] != "routing"]
+    for a in rest:
+        reason = a["note"] if a["mode"] == "manual" else "; ".join(a["missing"])
+        L.append(f"- {a['label']}: {reason or 'no rule'}")
+    if not rest:
+        L.append("None.")
+    for a in p["stage_4"]:
+        if a["kind"] == "routing":
+            L += ["", "## Specialist routing", "", f"{a['label']}: {'yes' if a['value'] else 'no'}"]
     L += ["", "## Stage 1: measurement", "", "| Node | Value |", "|---|---|"]
     L += [f"| {x['label']} | {_value(x)} |" for x in p["stage_1"]]
     L += ["", "## Stage 2: EHR retrieval", "", "| Node | Value |", "|---|---|"]
@@ -86,7 +94,7 @@ def to_markdown(plan):
     L += ["", "## Stage 3: reasoning", "", "| Question | Answer | Conditions |", "|---|---|---|"]
     for q in p["stage_3"]:
         conds = "; ".join(("✓ " if c["met"] else "✗ ") + c["text"] for c in q["conditions"])
-        L.append(f"| {q['label']} | {'yes' if q['value'] else 'no'} | {q['mode'].upper()} of: {conds} |")
+        L.append(f"| {q['label']} | {'yes' if q['value'] else 'no'} | {q['mode'].upper()} (either site where indicated): {conds} |")
     return "\n".join(L) + "\n"
 
 

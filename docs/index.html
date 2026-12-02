@@ -106,7 +106,7 @@
   b.em { font-weight: 700; color: var(--navy); background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-position: 0 92%; background-size: 100% 42%; }
   .pending { color: var(--muted); font-style: italic; }
 
-  #popup { position: absolute; right: 18px; bottom: 14px; width: 440px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 36px rgba(1,48,123,.38), 0 0 0 1px rgba(1,48,123,.2); z-index: 5; transition: transform .45s cubic-bezier(.2,1.2,.4,1), opacity .25s; }
+  #popup { position: absolute; right: 18px; bottom: 14px; width: 440px; max-height: calc(100% - 28px); overflow-y: auto; background: #fff; border-radius: 8px; box-shadow: 0 12px 36px rgba(1,48,123,.38), 0 0 0 1px rgba(1,48,123,.2); z-index: 5; transition: transform .45s cubic-bezier(.2,1.2,.4,1), opacity .25s; }
   #popup.off { transform: translateY(46px); opacity: 0; pointer-events: none; }
   .ph { background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; padding: 9px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--cyan); }
   #popup.no-flag .ic { background: var(--green); color: white; }
@@ -117,7 +117,7 @@
   .plist { margin: 10px 0 0; padding: 0; list-style: none; }
   .plist li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #EDEDED; font-size: 12.5px; }
   .plist .chip { min-width: 66px; text-align: center; }
-  .prow { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+  .prow { display: flex; align-items: center; gap: 10px; position: sticky; bottom: 0; background: #fff; padding: 9px 0; }
   .prow .src { font-size: 10.5px; color: var(--muted); margin-right: auto; line-height: 1.3; }
 
   .drow { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 12px; border-bottom: 1px solid #E6E6E6; }
@@ -245,7 +245,7 @@ const $ = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const qs = new URLSearchParams(location.search);
 const CASES = window.P2P_CASES.cases;
-const LOADED = P2P.loadTree(), TREE = LOADED.tree;
+const TREE = P2P.defaultTree();
 const REG = [
   { key: 'sinus', part: 'root', name: 'Aortic root', sub: 'Sinuses of Valsalva', col: '#805AD5' },
   { key: 'ascending', part: 'ascending', name: 'Ascending aorta', col: '#DD6B20' },
@@ -460,10 +460,10 @@ function buildImaging() {
   $('popup').classList.toggle('no-flag', noFlag);
   $('popIcon').textContent = noFlag ? '✓' : '!';
   $('sugBtn').textContent = noFlag ? 'Result' : 'Suggestions';
-  $('popText').innerHTML = noFlag ? 'No flag' : esc(sum.sentence[0]) + ' <b class="em">' + esc(sum.sentence[1]) + '</b>';
+  $('popText').innerHTML = noFlag ? 'No flag' : esc(sum.sentence[0]);
   $('popList').hidden = !sum.actions.length;
   $('popList').innerHTML = sum.actions.map(a => '<li><span class="chip ' + (ids[a].kind || 'order') + '">' + (ids[a].kind || 'action') + '</span>' + esc(ids[a].label) + '</li>').join('');
-  $('popSrc').innerHTML = 'Tree ' + esc(TREE.version || '') + (LOADED.custom ? ' (edited in this browser)' : '') + '<br>Draft for clinician review';
+  $('popSrc').innerHTML = 'Tree ' + esc(TREE.version || '') + '<br>Draft for clinician review';
   $('whyBtn').href = 'pipeline.html?case=' + cs.id;
   $('sendBtn').hidden = !noFlag && !sum.findings.length && !sum.actions.length;
   loadImages(s); loadMesh(s);

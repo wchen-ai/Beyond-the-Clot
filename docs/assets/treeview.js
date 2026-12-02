@@ -1,7 +1,7 @@
 /* The tree drawn as four columns of node cards with one line per condition.
- * Used by pipeline.html and editor.html. It knows nothing about any particular node: it draws whatever tree it is given.
+ * Used by pipeline.html. It knows nothing about any particular node: it draws whatever tree it is given.
  *
- *   var tv = TreeView(host, { onSelect: function (id) {}, onAdd: function (stage) {} });   // onAdd is optional
+ *   var tv = TreeView(host, { onSelect: function (id) {} });
  *   tv.render(tree);                       // build the cards
  *   tv.update(describe, edgeClass, sel);   // describe(node) -> {cls, val};  edgeClass(edge) -> 'met' | 'unmet' | ''
  *   tv.pulse(id);
@@ -30,10 +30,6 @@ function TreeView(host, opts) {
         el.addEventListener('click', function (e) { e.stopPropagation(); if (opts.onSelect) opts.onSelect(n.id); });
         col.appendChild(el); cards[n.id] = el;
       });
-      if (opts.onAdd) {
-        var add = document.createElement('button'); add.className = 'addnode'; add.textContent = '+ Add a Stage ' + st + ' node';
-        add.addEventListener('click', function (e) { e.stopPropagation(); opts.onAdd(st); }); col.appendChild(add);
-      }
       host.appendChild(col);
     });
     P2P.edges(tree).forEach(function (e) {
@@ -105,6 +101,8 @@ TreeView.describe = function (tree, n, run) {
     return { cls: v.found ? 'on' : 'off', val: '<span>' + esc(text) + '</span>' + extra + (v.what_if ? ' <span class="wi">WHAT-IF</span>' : '') };
   }
   var r = run.results[n.id] || { value: false };
+  if (r.mode === 'manual') return { cls: 'off', val: '<span class="chip no">unselected · clinician discretion</span>' };
+  if (n.kind === 'routing') return { cls: r.value ? 'on' : 'off', val: '<span class="chip ' + (r.value ? 'yes' : 'no') + '">' + (r.value ? 'indicated' : 'not indicated') + '</span>' };
   if (n.stage === 3) return { cls: r.value ? 'on' : 'off', val: '<span class="chip ' + (r.value ? 'yes' : 'no') + '">' + (r.value ? 'yes' : 'no') + '</span>' };
   return { cls: r.value ? 'on' : 'off', val: r.value ? '<span class="chip warn">suggested</span>' : '<span class="chip no">not suggested</span>' };
 };

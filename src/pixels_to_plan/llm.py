@@ -66,9 +66,17 @@ def _value_line(n, v):
 def criterion(n):
     rule = n.get("rule") or {}
     conds = rule.get("conditions") or []
-    if not conds:
-        return "none given; use clinical judgement"
-    parts = [f"{c['node']} {OP_TEXT.get(c['op']) or c['op'] + ' ' + T.fmt_number(c['value'])}" for c in conds]
+    if rule.get("mode") == "manual":
+        return "Clinician discretion only; leave unselected (not_now)."
+
+    def describe(c):
+        return f"{c['node']} {OP_TEXT.get(c['op']) or c['op'] + ' ' + T.fmt_number(c['value'])}"
+
+    parts = [describe(c) for c in conds]
+    if rule.get("any_of"):
+        parts.append("ANY of [" + "; ".join(map(describe, rule["any_of"])) + "]")
+    if not parts:
+        return "No automatic selection criterion."
     return ("ANY of [" if rule.get("mode") == "any" else "ALL of [") + "; ".join(parts) + "]"
 
 

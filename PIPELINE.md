@@ -73,7 +73,7 @@ A Stage 3 node is a question and a Stage 4 node is an action. Both have a rule:
                                          { "node": "S2.age", "op": "<", "value": 60 } ] }
 ```
 
-- `mode` is `all` (every condition is met) or `any` (at least one is).
+- `all` requires every condition. A separate `any_of` group requires one of its alternatives. `any` requires one condition. A `manual` option remains unselected for clinician review.
 - A condition names a node of an earlier stage, or of the same stage, and an operator.
 - `yes` is met when the node is found or true. `no` is met when it is not found or false.
 - `>=`, `>`, `<=`, `<`, `=` compare a number. A missing number never meets a comparison.
@@ -88,10 +88,7 @@ and the short names of the suggested actions.
 
 ### Design rule for Stage 4
 
-A Stage 4 node is something a clinician can order or refer: an echocardiogram, an ECG-gated CTA, an ECG, follow-up
-imaging, a cardiology or genetics referral. Finding a prior study or an old report is **not** an action. It is a
-Stage 2 node: the record either has it or does not, and the rule of an action uses that answer (for example,
-"echocardiogram in the last 12 months: no").
+Stage 4 shows surveillance, referrals, specialist routing and management considerations. The routing decision explains who should coordinate care. The report includes the specific referrals and follow-up. The head, neck and abdominal imaging entries are separate specialist-review options for a patient with an aneurysm and documented family history.
 
 ## Stage 3 and 4: LLM-based reasoning
 
@@ -104,7 +101,7 @@ The model must return JSON that matches a schema built from the tree: an answer 
 for every question; a decision (`recommend`, `not_now`), a priority and a reason for every action; an impression for
 the report; and a note for the reviewer. It may only choose among the listed actions.
 
-The output is then compared node by node with the tree-based result (`agreement` in `output/llm_plan.json`). Patient B includes the original recorded response for the normal case. The revised aneurysm scenario runs the current tree and has no recorded model response for its two-referral handoff.
+The output is then compared node by node with the tree-based result (`agreement` in `output/llm_plan.json`). Patient B includes the original recorded response for the normal case. The revised aneurysm scenario runs the current tree and has no recorded model response for the current plan.
 
 API keys are read from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`). They are never written to a file.
 The model id selects the provider: ids that start with `claude` go to Anthropic, the others to OpenAI.
@@ -123,4 +120,4 @@ The model id selects the provider: ids that start with `claude` go to Anthropic,
 
 The pages load these as scripts, so the site works from a file, from GitHub Pages or from any static host.
 `docs/assets/engine.js` is the tree reader in JavaScript. It gives the same values, results, wording and LLM prompt as
-the Python reader, and the tree editor's export is read by `p2p plan --tree`.
+the Python reader. Both read the published decision tree.

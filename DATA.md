@@ -17,7 +17,7 @@ No row of `ehr.csv` describes a real person. The names do not belong to the peop
 
 | Case | INSPECT image | Measured class | The story the record tells |
 |---|---|---|---|
-| `aneurysm` | PE452a659 | root aneurysm, 45.8 mm | 38 years old, hypertension, bicuspid aortic valve on an echo three years ago, ECG done the same morning. The demo routes this case to cardiology and medical genetics, with subsequent imaging coordinated by the specialist |
+| `aneurysm` | PE452a659 | root aneurysm, 45.8 mm | 38 years old, hypertension, bicuspid aortic valve on an echo three years ago, documented family history of aortic aneurysm, ECG done the same morning. The plan includes cardiology and genetics referrals, aortic surveillance, blood pressure review and consideration of head, neck and abdominal vascular imaging |
 | `normal` | PE45299e1 | normal | 32 years old, no aortic history |
 
 ### Files per case

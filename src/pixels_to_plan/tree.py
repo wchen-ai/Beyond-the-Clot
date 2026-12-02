@@ -39,6 +39,11 @@ def nodes_of(tree, *stages):
     return [n for n in tree["nodes"] if n["stage"] in stages]
 
 
+def conditions(rule):
+    """Required predicates followed by the optional group of alternative predicates."""
+    return rule.get("conditions", []) + rule.get("any_of", [])
+
+
 def validate(tree):
     """Problems that stop a tree from being evaluated (empty list = usable)."""
     out, ids = [], {}
@@ -51,7 +56,10 @@ def validate(tree):
         if n.get("stage") not in (1, 2, 3, 4):
             out.append(f"{n.get('id')}: stage must be 1 to 4")
     for n in tree.get("nodes", []):
-        for c in (n.get("rule") or {}).get("conditions", []):
+        rule = n.get("rule") or {}
+        if rule.get("mode", "all") not in ("any", "all", "manual"):
+            out.append(f"{n['id']}: unknown rule mode")
+        for c in conditions(rule):
             ref = ids.get(c.get("node"))
             if ref is None:
                 out.append(f"{n['id']}: condition names unknown node {c.get('node')}")
@@ -70,7 +78,7 @@ def validate(tree):
             out.append("cycle: " + " -> ".join(path + [i]))
             return
         state[i] = 1
-        for c in (ids[i].get("rule") or {}).get("conditions", []):
+        for c in conditions(ids[i].get("rule") or {}):
             visit(c.get("node"), path + [i])
         state[i] = 2
 
@@ -158,7 +166,7 @@ def evaluate(tree, values):
         rule = n.get("rule") or {}
         conds = []
         busy.add(i)
-        for c in rule.get("conditions", []):
+        for c in conditions(rule):
             ref = ids.get(c.get("node"))
             if ref is None or c["node"] in busy:              # unknown node or cycle: never met
                 actual, found = None, False
@@ -171,9 +179,15 @@ def evaluate(tree, values):
             conds.append({"node": c.get("node"), "op": c["op"], "value": c.get("value"), "actual": actual,
                           "met": _condition(c, actual, found)})
         busy.discard(i)
-        met = [c["met"] for c in conds]
+        split = len(rule.get("conditions", []))
+        alternatives = conds[split:]
+        met = [c["met"] for c in conds[:split]]
+        if alternatives:
+            met.append(any(c["met"] for c in alternatives))
+            for c in alternatives:
+                c["alternative"] = True
         mode = rule.get("mode", "all")
-        results[i] = {"value": bool(met) and (any(met) if mode == "any" else all(met)), "mode": mode,
+        results[i] = {"value": mode != "manual" and bool(met) and (any(met) if mode == "any" else all(met)), "mode": mode,
                       "conditions": conds}
         return results[i]
 
@@ -228,7 +242,7 @@ def summarize(tree, values, results):
                             "class": cls})
             if cls != "normal":
                 abnormal.append(f"{REGION_NAME[region]} {cls} ({v['value']:.1f} mm)")
-    actions = [n["id"] for n in nodes_of(tree, 4) if results[n["id"]]["value"]]
+    actions = [n["id"] for n in nodes_of(tree, 4) if n.get("kind") != "routing" and results[n["id"]]["value"]]
 
     support, seen = set(), set()
 
@@ -257,16 +271,20 @@ def summarize(tree, values, results):
             phrase = (n.get("phrase") or n["label"].lower()).replace("{description}", description or n["label"].lower())
             history.append(phrase.replace("{value}", shown))
 
+    phrases = {}
+    for a in actions:
+        node = ids[a]
+        phrases.setdefault(node.get("report_lead", "Consider"), []).append(node.get("short") or node["label"])
+    plan_text = " ".join(f"{lead} {_join(items)}." for lead, items in phrases.items())
+
     if abnormal:
         found = _join(abnormal)
         plain = found[0].upper() + found[1:] + "." + (f" Relevant history: {', '.join(history)}." if history else "")
-        emph = ("Consider " + _join([ids[a].get("short") or ids[a]["label"] for a in actions]) + "." if actions
-                else "No new order or referral suggested.")
+        emph = plan_text or "No new order or referral suggested."
     else:
         plain = ("No thoracic aortic dilation (" + ", ".join(f"{r['name']} {r['diameter_mm']:.1f} mm" for r in regions)
                  + ")." if regions else "No aortic measurement available.")
-        emph = ("Consider " + _join([ids[a].get("short") or ids[a]["label"] for a in actions]) + "." if actions
-                else "No aortic follow-up suggested.")
+        emph = plan_text or "No aortic follow-up suggested."
     order = {"normal": 0, "dilation": 1, "aneurysm": 2}
     study = max((r["class"] for r in regions), key=order.get, default=None)
     return {"regions": regions, "study_class": study, "findings": abnormal, "history": history, "actions": actions,

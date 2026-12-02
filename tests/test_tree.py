@@ -94,7 +94,8 @@ class Reader(unittest.TestCase):
 
 class DemoCases(unittest.TestCase):
     EXPECTED = {
-        "aneurysm": ["S4.refer_cardiology", "S4.refer_genetics"],
+        "aneurysm": ["S4.order_surveillance", "S4.refer_cardiology", "S4.refer_genetics", "S4.manage_bp",
+                     "S4.image_head", "S4.image_neck", "S4.image_abdomen"],
         "normal": [],
     }
 
@@ -104,9 +105,9 @@ class DemoCases(unittest.TestCase):
 
     def test_shipped_tree(self):
         self.assertEqual(T.validate(self.tree), [])
-        self.assertEqual([len(T.nodes_of(self.tree, s)) for s in (1, 2, 3, 4)], [4, 12, 11, 6])
+        self.assertEqual([len(T.nodes_of(self.tree, s)) for s in (1, 2, 3, 4)], [4, 12, 8, 11])
         for n in T.nodes_of(self.tree, 4):
-            self.assertIn(n["kind"], ("order", "referral"))
+            self.assertIn(n["kind"], ("order", "referral", "review", "routing"))
 
     def test_suggested_actions(self):
         for case, expected in self.EXPECTED.items():
@@ -119,14 +120,32 @@ class DemoCases(unittest.TestCase):
     def test_aneurysm_sentence(self):
         meta, regions, ev = load_case(paths.DEMO / "aneurysm")
         s = build_plan(self.tree, meta, regions, ev)["summary"]["sentence"]
-        self.assertEqual(s[0], "Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram.")
-        self.assertEqual(s[1], "Consider cardiology referral and genetics referral.")
+        self.assertEqual(s[0], "Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram, family history of aortic aneurysm.")
+        self.assertEqual(s[1], "Repeat aortic imaging in 6 to 12 months. Refer to cardiology and medical genetics. "
+                         "Review blood pressure management. Given the family history, discuss imaging of the "
+                         "intracranial arteries, cervical arteries and abdominal aorta.")
 
-    def test_echo_procedure_alone_does_not_select_the_referral_only_handoff(self):
+    def test_echo_for_valve_when_prior_echo_result_is_missing(self):
         meta, regions, ev = load_case(paths.DEMO / "aneurysm")
         ev = [e for e in ev if e["code"] != "ECHO_REPORT/BAV"]
         plan = build_plan(self.tree, meta, regions, ev)
         self.assertIn("S4.order_tte", [a["id"] for a in plan["suggested_actions"]])
+
+    def test_vascular_imaging_requires_specific_documented_family_history(self):
+        meta, regions, ev = load_case(paths.DEMO / "aneurysm")
+        for e in ev:
+            if e["code"] == "FAMILY_HISTORY/AORTIC_ANEURYSM":
+                e["code"] = "ICD10CM/Z82.49"
+        r = T.run(self.tree, regions, ev, meta["study"]["datetime"])
+        self.assertFalse(any(a.startswith("S4.image_") for a in r["summary"]["actions"]))
+        self.assertTrue(r["results"]["S4.refer_genetics"]["value"])
+        self.assertFalse(r["results"]["S4.order_gated_cta"]["value"])
+
+    def test_isolated_arch_dilation_still_triggers_surveillance(self):
+        meta, regions, ev = load_case(paths.DEMO / "normal")
+        r = T.run(self.tree, regions, ev, meta["study"]["datetime"], {"S1.arch": 36})
+        self.assertTrue(r["results"]["S3.new_finding"]["value"])
+        self.assertIn("S4.order_surveillance", r["summary"]["actions"])
 
     def test_scenarios_are_marked_fictitious(self):
         labels = {"aneurysm": "Patient A", "normal": "Patient B"}

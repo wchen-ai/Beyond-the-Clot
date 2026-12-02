@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Pixels to Plan live demo, page 2: Stage 1 to 4 for one case.
-  The page draws whatever tree it is given (data/tree.js, or the tree saved by editor.html in this browser) and
+  The page draws whatever tree it is given (data/tree.js) and
   reasons along it in the browser: tree-based (assets/engine.js) or LLM-based (your API key, or the recorded output).
   URL options: ?case=aneurysm|normal  &mode=tree|llm  &anim=0 (no animation)  &sim=1 (show the recorded LLM output)
                &node=<id> (open one node)
@@ -35,7 +35,7 @@
     <a class="mark" href="index.html"><i></i>PIXELS TO PLAN</a>
     <div class="ctx">STAGE 1 TO 4 &nbsp;&middot;&nbsp; FROM THE CT TO THE PLAN</div>
     <div class="grow"></div>
-    <div class="right"><a class="nav" id="navChart" href="index.html">Chart demo</a><a class="nav on" href="pipeline.html">Stage 1 to 4</a><a class="nav" href="editor.html">Tree editor</a><span class="badge-env">DEMO</span></div>
+    <div class="right"><a class="nav" id="navChart" href="index.html">Chart demo</a><a class="nav on" href="pipeline.html">Stage 1 to 4</a><span class="badge-env">DEMO</span></div>
   </div>
 
   <div class="bar">
@@ -74,7 +74,7 @@ const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const CASES = window.P2P_CASES.cases, SIM = (window.P2P_LLM_SIM || { cases: {} });
-const LOADED = P2P.loadTree(), TREE = LOADED.tree, IDS = P2P.byId(TREE);
+const TREE = P2P.defaultTree(), IDS = P2P.byId(TREE);
 const ANIM = qs.get('anim') !== '0';
 
 /* ---------- state ---------- */
@@ -92,7 +92,7 @@ const hasWhatIf = () => Object.keys(whatIf[cur] || {}).length > 0;
 function revealOrder() {
   const depth = {};
   const d = id => { if (depth[id] !== undefined) return depth[id]; depth[id] = 0; const n = IDS[id];
-    ((n.rule || {}).conditions || []).forEach(c => { const r = IDS[c.node]; if (r && r.stage === n.stage) depth[id] = Math.max(depth[id], d(r.id) + 1); }); return depth[id]; };
+    P2P.conditions(n.rule || {}).forEach(c => { const r = IDS[c.node]; if (r && r.stage === n.stage) depth[id] = Math.max(depth[id], d(r.id) + 1); }); return depth[id]; };
   const out = [];
   [1, 2, 3, 4].forEach(st => { const ns = P2P.nodesOf(TREE, st, st).map((n, i) => ({ n: n, i: i, d: d(n.id) })); ns.sort((a, b) => a.d - b.d || a.i - b.i); ns.forEach(x => out.push(x.n)); });
   return out;
@@ -183,10 +183,11 @@ function live() {
 
 /* ---------- side panel: result ---------- */
 function whyHTML(id) {
-  return run.results[id].conditions.map(c => '<div class="cond ' + (c.met ? 'met' : 'unmet') + '"><i>' + (c.met ? '&#10003;' : '&#10007;') + '</i><span>' + esc(P2P.conditionText(TREE, c)) + '</span></div>').join('');
+  if (run.results[id].mode === 'manual') return '<div class="small">' + esc(IDS[id].note) + '</div>';
+  return run.results[id].conditions.map(c => '<div class="cond ' + (c.met ? 'met' : 'unmet') + '"><i>' + (c.met ? '&#10003;' : '&#10007;') + '</i><span>' + (c.alternative ? 'Either site · ' : '') + esc(P2P.conditionText(TREE, c)) + '</span></div>').join('');
 }
 function resultTree() {
-  const sum = run.summary, acts = P2P.nodesOf(TREE, 4, 4);
+  const sum = run.summary, acts = P2P.nodesOf(TREE, 4, 4).filter(n => n.kind !== 'routing');
   if (playing) return '<h3>Tree-based result</h3><div class="note"><span class="spin"></span> Reasoning along the tree: measurement, record, questions, actions…</div>';
   let h = '<h3>Tree-based result</h3><div class="sentence">' + esc(sum.sentence[0]) + ' <b>' + esc(sum.sentence[1]) + '</b></div>';
   if (hasWhatIf()) h += '<div class="warnbox">' + Object.keys(whatIf[cur]).length + ' what-if value(s) are set for this case. <a href="#" id="clearWI">Use the recorded values</a></div>';
@@ -212,7 +213,7 @@ function resultLLM() {
   if (L) {
     const r = L.rec, o = r.output || {}, ag = L.agreement, keys = Object.keys(ag), nAgree = keys.filter(k => ag[k].agree).length, total = P2P.nodesOf(TREE, 3, 4).length;
     h += '<h3>' + (L.source === 'recorded' ? 'Recorded output' : 'Live output') + '</h3><div class="small muted">' + esc(r.served_model || r.model) + ' &middot; ' + esc(r.latency_s) + ' s &middot; ' + esc(r.input_tokens) + ' in / ' + esc(r.output_tokens) + ' out tokens</div>';
-    if (L.source === 'recorded' && (LOADED.custom || hasWhatIf() || r.tree_version !== TREE.version)) h += '<div class="warnbox">This recording uses an earlier tree or different inputs. Agreement below compares it with the current result.</div>';
+    if (L.source === 'recorded' && (hasWhatIf() || r.tree_version !== TREE.version)) h += '<div class="warnbox">This recording uses an earlier tree or different inputs. Agreement below compares it with the current result.</div>';
     h += '<div class="agree' + (nAgree === total ? '' : ' diff') + '">Agrees with the tree on ' + nAgree + ' of ' + total + ' nodes' + (keys.length < total ? ' (' + (total - keys.length) + ' not answered)' : '') + '</div>';
     h += '<div class="sentence">' + esc(o.impression || '') + '</div>';
     if (o.note_for_reviewer) h += '<h3>Note for the reviewer</h3><div class="small" style="line-height:1.45">' + esc(o.note_for_reviewer) + '</div>';
@@ -254,8 +255,8 @@ function nodePane() {
   }
   const r = run.results[n.id], a = mode === 'llm' ? llmAnswer(n) : null;
   if (a) h += '<h3>LLM answer</h3><div class="sentence"><b>' + esc(a.answer || (a.decision === 'recommend' ? 'recommend, ' + a.priority + ' priority' : 'not now')) + '</b>. ' + esc(a.reason) + '</div>';
-  h += '<h3>Tree rule: ' + (r.value ? (n.stage === 3 ? 'yes' : 'suggested') : (n.stage === 3 ? 'no' : 'not suggested')) + '</h3><div class="small muted" style="margin-bottom:4px">' + (r.conditions.length ? (r.mode === 'any' ? 'True when ANY of these is met' : 'True when ALL of these are met') : 'No condition yet: add one in the tree editor.') + '</div>';
-  h += r.conditions.map(c => '<div class="cond ' + (c.met ? 'met' : 'unmet') + '"><i>' + (c.met ? '&#10003;' : '&#10007;') + '</i><span><a data-go="' + esc(c.node) + '">' + esc(P2P.conditionText(TREE, c)) + '</a></span></div>').join('');
+  h += '<h3>Tree rule: ' + (r.value ? (n.stage === 3 ? 'yes' : 'suggested') : (n.stage === 3 ? 'no' : 'not suggested')) + '</h3><div class="small muted" style="margin-bottom:4px">' + (r.mode === 'manual' ? 'Clinician discretion. This option starts unselected.' : n.rule.any_of ? 'Requires the listed conditions and at least one of the two sites.' : r.conditions.length ? (r.mode === 'any' ? 'True when ANY of these is met' : 'True when ALL of these are met') : 'No automatic selection criterion.') + '</div>';
+  h += r.conditions.map(c => '<div class="cond ' + (c.met ? 'met' : 'unmet') + '"><i>' + (c.met ? '&#10003;' : '&#10007;') + '</i><span><a data-go="' + esc(c.node) + '">' + (c.alternative ? 'Either site · ' : '') + esc(P2P.conditionText(TREE, c)) + '</a></span></div>').join('');
   if ((n.guideline || []).length) {
     h += '<h3>Guideline</h3>' + n.guideline.map(g => '<div class="quote"><b>' + esc((TREE.guideline_source || {}).title ? '2022 ACC/AHA aortic disease guideline' : 'Guideline') + ' &sect;' + esc(g.section) + ' &middot; COR ' + esc(g.cor) + ' &middot; LOE ' + esc(g.loe) + '</b>' + esc(g.text) + '</div>').join('');
     const gs = TREE.guideline_source; if (gs && gs.url) h += '<div class="small"><a href="' + esc(gs.url) + '" target="_blank" rel="noopener">' + esc(gs.citation || gs.title) + '</a></div>';
@@ -309,9 +310,7 @@ $('tabResult').addEventListener('click', () => { sideTab = 'result'; selected = 
 $('tabNode').addEventListener('click', () => { sideTab = 'node'; refresh(); });
 $('area').addEventListener('click', () => { if (selected) { selected = null; sideTab = 'result'; refresh(); } });
 const counts = [1, 2, 3, 4].map(st => P2P.nodesOf(TREE, st, st).length);
-$('treeInfo').innerHTML = '<span class="small">Tree <b>' + esc(TREE.version || 'custom') + '</b> &middot; ' + counts.join(' / ') + ' nodes</span>' +
-  (LOADED.custom ? '<span class="chip gold">edited in this browser</span><button class="btn quiet" id="useShipped">Use the shipped tree</button>' : '') + '<a class="btn" href="editor.html">Edit the tree</a>';
-if (LOADED.custom) $('useShipped').addEventListener('click', () => { P2P.resetTree(); location.reload(); });
+$('treeInfo').innerHTML = '<span class="small">Tree <b>' + esc(TREE.version || 'custom') + '</b> &middot; ' + counts.join(' / ') + ' nodes</span>';
 const problems = P2P.validate(TREE);
 if (problems.length) $('problems').innerHTML = '<div class="errbox"><b>The tree has ' + problems.length + ' problem(s):</b> ' + problems.map(esc).join('; ') + '</div>';
 tv.render(TREE);

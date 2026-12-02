@@ -6,12 +6,12 @@ From a chest CT to a follow-up plan for an incidental thoracic aortic finding, i
 |---|---|---|
 | 1. Measurement | The aorta is segmented on the CT and its diameter is measured in four regions: root, ascending, arch, descending. | `src/pixels_to_plan/imaging/` |
 | 2. EHR retrieval | The record before the CT is searched for the few facts the finding needs: age, blood pressure, bicuspid valve, prior echo, and so on. | `src/pixels_to_plan/ehr.py`, `tree.py` |
-| 3. Reasoning | Questions are answered from Stage 1 and 2: is the aorta dilated, is the finding new, is specialist follow-up needed? | `tree.py` (tree-based), `llm.py` (LLM-based) |
-| 4. Action | Orders and referrals are suggested, each with its reason and guideline quote: echocardiogram, ECG-gated CTA, ECG, follow-up imaging, cardiology, genetics. | `plan.py` |
+| 3. Reasoning | Questions are answered from Stage 1 and 2: is the aorta dilated, is the finding new, is heritable disease a concern? | `tree.py` (tree-based), `llm.py` (LLM-based) |
+| 4. Action | The tree suggests surveillance, specialist referrals and management options. Each item shows its rationale and applicable guideline references. | `plan.py` |
 
-The output is a **draft for clinician review**. Nothing is ordered.
+The output is a **draft for clinician review**. The EHR and follow-up dashboard simulate a clinical workflow. The demo runs in the browser without connecting to Epic.
 
-This is the RSNA hackathon version: a small, readable tree (4 + 12 + 11 + 6 nodes) and two scenario cases
+This is the RSNA hackathon version: a small, readable tree (4 + 12 + 8 + 11 nodes) and two scenario cases
 (Patient A with a root aneurysm and Patient B with normal aortic measurements). It is a demonstration, not a clinical product.
 
 ## Live demo
@@ -22,7 +22,6 @@ This is the RSNA hackathon version: a small, readable tree (4 + 12 + 11 + 6 node
 |---|---|
 | [Chart demo](docs/index.html) | An EHR-style chart. Pick a patient, press **Read CT**: the aorta is segmented, the four diameters appear, the record is checked, and a suggestion pops up that can be sent to the report impression. **Send to report** opens the case report and animates the draft. **Simulate follow-up** plays the aneurysm case from specialist referral through completed follow-up. |
 | [Stage 1 to 4](docs/pipeline.html) | The same case as a tree: every node, its value, and the conditions that link the nodes. Click a node for its source, rule and guideline. Change any Stage 1 or 2 value (what-if) and the plan changes at once. Switch between **tree-based** and **LLM-based** reasoning. |
-| [Tree editor](docs/editor.html) | Add, change or remove nodes in any stage and edit the conditions between them, or start from an empty tree. The edited tree is saved in the browser and runs in the Stage 1 to 4 page. Export gives the same JSON the Python code reads. |
 
 LLM-based reasoning has two buttons:
 
@@ -44,19 +43,18 @@ p2p demo --skip-measure          # reuse the stored measurements: plans only (in
 
 Each case gets `output/plan.json` and `output/plan.md`. For the aneurysm case the summary reads:
 
-> Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram.
-> Consider cardiology referral and genetics referral.
+> Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram, family history of aortic aneurysm. Repeat aortic imaging in 6 to 12 months. Refer to cardiology and medical genetics. Review blood pressure management. Given the family history, discuss imaging of the intracranial arteries, cervical arteries and abdominal aorta.
 
 | Case | Measured (root / ascending / arch / descending, mm) | Suggested |
 |---|---|---|
-| Patient A · `aneurysm` | 45.8 / 32.4 / 29.8 / 28.5 | cardiology and medical genetics referrals |
+| Patient A · `aneurysm` | 45.8 / 32.4 / 29.8 / 28.5 | aortic imaging in 6–12 months, cardiology and genetics referrals, blood pressure review, and consideration of head, neck and abdominal vascular imaging |
 | Patient B · `normal` | 23.8 / 22.6 / 19.3 / 16.2 | nothing |
 
 One case, your own tree, or the LLM:
 
 ```bash
 p2p plan demo/aneurysm                        # tree-based
-p2p plan demo/aneurysm --tree my_tree.json    # a tree exported from the editor
+p2p plan demo/aneurysm --tree my_tree.json    # use a local tree file
 pip install -e ".[llm]"
 export ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY; keys are read from the environment only
 p2p llm-plan demo/aneurysm                    # LLM-based: writes output/llm_plan.json, compared node by node with the tree
@@ -93,10 +91,10 @@ checked against each other. To change what the pipeline does, edit the tree.
 { "id": "S2.prior_tte", "stage": 2, "label": "Echocardiogram in the last 12 months", "type": "boolean",
   "source": { "kind": "ehr", "codes": ["CPT4/93306", "CPT4/93307", "CPT4/93308"], "lookback_days": 365 } }
 
-{ "id": "S4.order_tte", "stage": 4, "label": "Order transthoracic echocardiogram", "type": "action", "kind": "order",
+{ "id": "S4.order_tte", "stage": 4, "label": "Request echocardiography to assess the aortic valve", "type": "action", "kind": "order",
   "rule": { "mode": "all", "conditions": [ { "node": "S3.root_asc_dilated", "op": "yes" },
                                            { "node": "S2.prior_tte", "op": "no" },
-                                           { "node": "S3.specialist_handoff", "op": "no" } ] },
+                                           { "node": "S2.echo_bav", "op": "no" } ] },
   "guideline": [ { "section": "6.4.3.1", "cor": "1", "loe": "C-LD", "text": "In patients with a dilated thoracic aorta, a TTE is recommended ..." } ] }
 ```
 
@@ -104,7 +102,7 @@ checked against each other. To change what the pipeline does, edit the tree.
 - A Stage 3 or 4 node has a rule: `all` or `any` of its conditions. A condition names an earlier node and an
   operator: `yes`, `no`, `>=`, `>`, `<=`, `<`, `=`. Each condition is one line in the picture.
 - Only the record **before** the CT is used. `no` means "not found in the record".
-- A Stage 4 node is an order or a referral. Looking up a prior study is a Stage 2 node, not an action.
+- Stage 4 covers orders, referrals, specialist routing and considerations for clinician review.
 
 `PIPELINE.md` describes each stage in detail, and `DATA.md` the demo cases and sources.
 
@@ -121,7 +119,7 @@ src/pixels_to_plan/
   web.py                   exports the live demo's data
   cli.py                   the p2p command
 demo/<case>/               case.json, ehr.csv, segmentation.nii.gz, output/
-docs/                      the live demo (static site): index.html, pipeline.html, editor.html, assets/, data/
+docs/                      the live demo (static site): index.html, pipeline.html, followup.html, assets/, data/
 tests/
 ```
 
@@ -133,8 +131,7 @@ We created the names, dates, medical record numbers and EHR histories for the tw
 
 ## Limits
 
-- The CTs are not ECG-gated, so root and ascending diameters are approximate. The tree asks for a gated study when
-  it matters.
+- The CTs are not ECG-gated, so root and ascending diameters are approximate. Immediate gated confirmation is available for clinician review when motion makes the measurement uncertain.
 - The tree is a simplified draft: its thresholds, code lists and guideline links have not been clinically validated.
 - Guideline text is quoted from the 2022 ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease
   (Isselbacher EM et al., Circulation 2022;146:e334-e482).

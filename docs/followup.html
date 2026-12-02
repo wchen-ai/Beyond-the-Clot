@@ -240,6 +240,9 @@
   <span class="keys">Space: pause &nbsp; &larr; &rarr;: step &nbsp; R: restart</span>
 </div>
 
+<script src="data/tree.js"></script>
+<script src="data/cases.js"></script>
+<script src="assets/engine.js"></script>
 <script>
 function startDemo() {
 'use strict';
@@ -247,17 +250,18 @@ function startDemo() {
 /* =====================================================================
    1. WHAT THE DEMO SAYS  (edit text here)
    ===================================================================== */
+var patientCase = window.P2P_CASES.cases.find(function (cs) { return cs.id === 'aneurysm'; });
+var caseRun = P2P.run(P2P.defaultTree(), patientCase);
 var CFG = {
   duration: 58,
   patient: { initials: 'A', nameHtml: 'Patient A', tab: 'Patient A', bed: 'ED-14', sex: 'Male', age: '38 y.o.',
-             history: 'Prior echo: bicuspid aortic valve' },          // scripted for the demo
+             history: 'Prior echo: bicuspid aortic valve' + (caseRun.values['S2.family_history'].found ? '<br>Family history of aortic aneurysm' : '') },          // scripted for the demo
   study: { title: 'CT Angiogram Chest, PE Protocol', sub: '04/09/2018 09:00 &nbsp;|&nbsp; Accession DEMO-IMG-6073 (synthetic)' },
   showEhrSource: true,       // light up age + prior echo in the patient sidebar before the suggestion appears
   popupTitle: 'Incidental Finding Suggestions',
   button: 'Send to report', buttonDone: '✓ Sent to report',
   // [plain part, emphasised part]. The same sentence is used in the popup and in the Impression.
-  sentence: ['Aortic root aneurysm in a young patient with a bicuspid aortic valve on prior echocardiogram. ',
-             'Consider genetic evaluation and cardiology referral.'],
+  sentence: [caseRun.summary.sentence[0] + ' ', caseRun.summary.sentence[1]],
   dashboardTab: 'Incidental Dashboard',
   // dashboard label of this patient, in order
   status: [

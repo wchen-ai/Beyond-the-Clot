@@ -1,7 +1,7 @@
 /* Pixels to Plan: the tree reader, in the browser.
  *
  * This file is the JavaScript twin of src/pixels_to_plan/tree.py and llm.py. It holds no clinical content:
- * every node and rule comes from the tree (data/tree.js, or a tree edited in the tree editor).
+ * every node and rule comes from the tree (data/tree.js).
  *
  *   P2P.retrieve(tree, cs, overrides)   Stage 1 and 2: the value of every input node for one case
  *   P2P.evaluate(tree, values)          Stage 3 and 4: answer every question, decide every action
@@ -57,6 +57,9 @@
   }
 
   /* ---------- validation ---------- */
+  function conditions(rule) {
+    return (rule.conditions || []).concat(rule.any_of || []);
+  }
   function validate(tree) {
     var out = [], ids = {};
     (tree.nodes || []).forEach(function (n) {
@@ -66,7 +69,8 @@
       if ([1, 2, 3, 4].indexOf(n.stage) < 0) out.push(n.id + ': stage must be 1 to 4');
     });
     (tree.nodes || []).forEach(function (n) {
-      ((n.rule || {}).conditions || []).forEach(function (c) {
+      if (n.rule && ['all', 'any', 'manual'].indexOf(n.rule.mode || 'all') < 0) out.push(n.id + ': unknown rule mode');
+      conditions(n.rule || {}).forEach(function (c) {
         var ref = ids[c.node];
         if (!ref) out.push(n.id + ': condition names unknown node ' + c.node);
         else if (ref.stage > n.stage) out.push(n.id + ': condition names a later stage (' + ref.id + ')');
@@ -79,7 +83,7 @@
       if (state[i] === 2 || !ids[i]) return;
       if (state[i] === 1) { out.push('cycle: ' + path.concat([i]).join(' -> ')); return; }
       state[i] = 1;
-      ((ids[i].rule || {}).conditions || []).forEach(function (c) { visit(c.node, path.concat([i])); });
+      conditions(ids[i].rule || {}).forEach(function (c) { visit(c.node, path.concat([i])); });
       state[i] = 2;
     }
     Object.keys(ids).forEach(function (i) { visit(i, []); });
@@ -128,7 +132,7 @@
       if (results[i]) return results[i];
       var n = ids[i], rule = n.rule || {}, conds = [];
       busy[i] = true;
-      (rule.conditions || []).forEach(function (c) {
+      conditions(rule).forEach(function (c) {
         var ref = ids[c.node], actual = null, found = false;
         if (ref && !busy[c.node]) {
           if (ref.stage >= 3) { actual = solve(ref.id).value; found = true; }
@@ -137,8 +141,14 @@
         conds.push({ node: c.node, op: c.op, value: c.value === undefined ? null : c.value, actual: actual, met: condition(c, actual, found) });
       });
       delete busy[i];
-      var met = conds.map(function (c) { return c.met; }), mode = rule.mode || 'all';
-      var val = met.length > 0 && (mode === 'any' ? met.some(Boolean) : met.every(Boolean));
+      var split = (rule.conditions || []).length, mode = rule.mode || 'all';
+      var met = conds.slice(0, split).map(function (c) { return c.met; });
+      var alternatives = conds.slice(split);
+      if (alternatives.length) {
+        alternatives.forEach(function (c) { c.alternative = true; });
+        met.push(alternatives.some(function (c) { return c.met; }));
+      }
+      var val = mode !== 'manual' && met.length > 0 && (mode === 'any' ? met.some(Boolean) : met.every(Boolean));
       results[i] = { value: val, mode: mode, conditions: conds };
       return results[i];
     }
@@ -175,7 +185,7 @@
         if (cls !== 'normal') abnormal.push(REGION_NAME[region] + ' ' + cls + ' (' + v.value.toFixed(1) + ' mm)');
       }
     });
-    var actions = nodesOf(tree, 4, 4).filter(function (n) { return results[n.id].value; }).map(function (n) { return n.id; });
+    var actions = nodesOf(tree, 4, 4).filter(function (n) { return n.kind !== 'routing' && results[n.id].value; }).map(function (n) { return n.id; });
     var support = {}, seen = {};
     function walk(i) {
       if (seen[i] || !results[i]) return;
@@ -195,14 +205,20 @@
       var phrase = (n.phrase || n.label.toLowerCase()).replace('{description}', function () { return description || n.label.toLowerCase(); });
       history.push(phrase.replace('{value}', shown));
     });
-    var names = actions.map(function (a) { return ids[a].short || ids[a].label; }), plain, emph;
+    var phrases = new Map(), plain, emph;
+    actions.forEach(function (id) {
+      var node = ids[id], lead = node.report_lead || 'Consider';
+      if (!phrases.has(lead)) phrases.set(lead, []);
+      phrases.get(lead).push(node.short || node.label);
+    });
+    var planText = Array.from(phrases, function (group) { return group[0] + ' ' + join(group[1]) + '.'; }).join(' ');
     if (abnormal.length) {
       var f = join(abnormal);
       plain = f.charAt(0).toUpperCase() + f.slice(1) + '.' + (history.length ? ' Relevant history: ' + history.join(', ') + '.' : '');
-      emph = actions.length ? 'Consider ' + join(names) + '.' : 'No new order or referral suggested.';
+      emph = planText || 'No new order or referral suggested.';
     } else {
       plain = regions.length ? 'No thoracic aortic dilation (' + regions.map(function (r) { return r.name + ' ' + r.diameter_mm.toFixed(1) + ' mm'; }).join(', ') + ').' : 'No aortic measurement available.';
-      emph = actions.length ? 'Consider ' + join(names) + '.' : 'No aortic follow-up suggested.';
+      emph = planText || 'No aortic follow-up suggested.';
     }
     var order = { normal: 0, dilation: 1, aneurysm: 2 }, study = null;
     regions.forEach(function (r) { if (study === null || order[r.class] > order[study]) study = r.class; });
@@ -220,7 +236,7 @@
   /* edges of the tree: one per condition */
   function edges(tree) {
     var out = [];
-    (tree.nodes || []).forEach(function (n) { ((n.rule || {}).conditions || []).forEach(function (c, k) { out.push({ from: c.node, to: n.id, k: k, op: c.op, value: c.value }); }); });
+    (tree.nodes || []).forEach(function (n) { conditions(n.rule || {}).forEach(function (c, k) { out.push({ from: c.node, to: n.id, k: k, op: c.op, value: c.value }); }); });
     return out;
   }
 
@@ -257,8 +273,11 @@
   }
   function criterion(n) {
     var rule = n.rule || {}, conds = rule.conditions || [];
-    if (!conds.length) return 'none given; use clinical judgement';
-    var parts = conds.map(function (c) { return c.node + ' ' + (OP_TEXT[c.op] || c.op + ' ' + fmtNumber(c.value)); });
+    if (rule.mode === 'manual') return 'Clinician discretion only; leave unselected (not_now).';
+    function describe(c) { return c.node + ' ' + (OP_TEXT[c.op] || c.op + ' ' + fmtNumber(c.value)); }
+    var parts = conds.map(describe);
+    if ((rule.any_of || []).length) parts.push('ANY of [' + rule.any_of.map(describe).join('; ') + ']');
+    if (!parts.length) return 'No automatic selection criterion.';
     return (rule.mode === 'any' ? 'ANY of [' : 'ALL of [') + parts.join('; ') + ']';
   }
   function prompt(tree, cs, values) {
@@ -326,29 +345,13 @@
     });
   }
 
-  /* ---------- the tree in use: the shipped one, or one saved by the editor in this browser ---------- */
-  var KEY_TREE = 'p2p.tree.v1', KEY_WHATIF = 'p2p.whatif.v1';
-  function store(get, key, val) {
-    try { if (get) return root.localStorage.getItem(key); if (val === null) root.localStorage.removeItem(key); else root.localStorage.setItem(key, val); }
-    catch (e) { /* storage blocked: the page still works with the shipped tree */ }
-    return null;
-  }
   function defaultTree() { return clone(root.P2P_TREE); }
-  function loadTree() {
-    var s = store(true, KEY_TREE);
-    if (s) { try { var t = JSON.parse(s); if (t && Array.isArray(t.nodes)) return { tree: t, custom: true }; } catch (e) { /* fall through */ } }
-    return { tree: defaultTree(), custom: false };
-  }
-  function saveTree(tree) { store(false, KEY_TREE, JSON.stringify(tree)); }
-  function resetTree() { store(false, KEY_TREE, null); }
-  function loadWhatIf() { try { return JSON.parse(store(true, KEY_WHATIF) || '{}') || {}; } catch (e) { return {}; } }
-  function saveWhatIf(w) { store(false, KEY_WHATIF, JSON.stringify(w)); }
 
   root.P2P = {
     OPS: OPS, REGION_NAME: REGION_NAME, THRESHOLDS_MM: THRESHOLDS_MM,
-    nodesOf: nodesOf, byId: byId, clone: clone, validate: validate, retrieve: retrieve, evaluate: evaluate, summarize: summarize, run: run,
+    conditions: conditions, nodesOf: nodesOf, byId: byId, clone: clone, validate: validate, retrieve: retrieve, evaluate: evaluate, summarize: summarize, run: run,
     conditionText: conditionText, valueText: valueText, fmtNumber: fmtNumber, classify: classify, edges: edges, demographics: function (cs) { return demographics(events(cs), cs.study.datetime); },
     prompt: prompt, schema: schema, criterion: criterion, compare: compare, callLLM: callLLM,
-    defaultTree: defaultTree, loadTree: loadTree, saveTree: saveTree, resetTree: resetTree, loadWhatIf: loadWhatIf, saveWhatIf: saveWhatIf
+    defaultTree: defaultTree
   };
 })(window);
