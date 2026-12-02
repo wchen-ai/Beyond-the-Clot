@@ -1,0 +1,217 @@
+{
+  "case_id": "aneurysm",
+  "source": "simulation",
+  "tree_version": "demo-1.2",
+  "status": "ok",
+  "output": {
+    "questions": [
+      {
+        "id": "S3.root_asc_dilated",
+        "answer": "yes",
+        "reason": "The root measures 45.8 mm, above the 40 mm dilation threshold. The ascending aorta measures 32.4 mm."
+      },
+      {
+        "id": "S3.root_asc_aneurysm",
+        "answer": "yes",
+        "reason": "The 45.8 mm root reaches the 45 mm aneurysm threshold in this tree."
+      },
+      {
+        "id": "S3.arch_desc_dilated",
+        "answer": "no",
+        "reason": "The arch measures 29.8 mm and the descending aorta 28.5 mm. Both are below 35 mm."
+      },
+      {
+        "id": "S3.new_finding",
+        "answer": "yes",
+        "reason": "The CT shows a root aneurysm. The available pre-CT chart contains no prior thoracic aneurysm diagnosis, so this is newly documented."
+      },
+      {
+        "id": "S3.young_onset",
+        "answer": "yes",
+        "reason": "The root meets the aneurysm threshold at age 38, before age 60."
+      },
+      {
+        "id": "S3.heritable",
+        "answer": "yes",
+        "reason": "The root aneurysm at age 38 and the documented family history of aortic aneurysm both trigger review for heritable disease."
+      },
+      {
+        "id": "S3.bav_aortopathy",
+        "answer": "yes",
+        "reason": "The prior echocardiogram documents a bicuspid aortic valve, and the current CT shows a dilated root."
+      },
+      {
+        "id": "S3.bp_above_target",
+        "answer": "yes",
+        "reason": "The latest systolic pressure before CT was 165 mmHg. With root dilation present, this meets the 130 mmHg threshold for review."
+      }
+    ],
+    "actions": [
+      {
+        "id": "S4.order_tte",
+        "decision": "not_now",
+        "priority": "low",
+        "reason": "The 2015 echocardiogram already identifies the bicuspid valve. A repeat echo solely to establish valve morphology is unnecessary in this scenario."
+      },
+      {
+        "id": "S4.order_gated_cta",
+        "decision": "not_now",
+        "priority": "low",
+        "reason": "Motion on the non-gated PE study can affect the root measurement. Immediate gated CTA remains an option for the reviewer if confirming the diameter would change management."
+      },
+      {
+        "id": "S4.order_ecg",
+        "decision": "not_now",
+        "priority": "low",
+        "reason": "The chart documents a 12-lead ECG earlier on the day of the CT."
+      },
+      {
+        "id": "S4.order_surveillance",
+        "decision": "recommend",
+        "priority": "medium",
+        "reason": "Repeat aortic imaging in 6 to 12 months to reassess the newly documented 45.8 mm root aneurysm."
+      },
+      {
+        "id": "S4.refer_cardiology",
+        "decision": "recommend",
+        "priority": "medium",
+        "reason": "The root aneurysm and bicuspid valve warrant specialist follow-up in the demo. No prior cardiology visit was found in the review window."
+      },
+      {
+        "id": "S4.refer_genetics",
+        "decision": "recommend",
+        "priority": "medium",
+        "reason": "An aneurysm at age 38 together with a documented family history of aortic aneurysm triggers a medical genetics referral."
+      },
+      {
+        "id": "S4.specialist_followup",
+        "decision": "recommend",
+        "priority": "medium",
+        "reason": "Route ongoing aortic surveillance to the specialist team. The root aneurysm, bicuspid valve and family history support this routing decision."
+      },
+      {
+        "id": "S4.manage_bp",
+        "decision": "recommend",
+        "priority": "low",
+        "reason": "The recorded systolic pressure was 165 mmHg with root dilation. Review repeat or home readings and current treatment with the care team."
+      },
+      {
+        "id": "S4.image_head",
+        "decision": "recommend",
+        "priority": "low",
+        "reason": "The root aneurysm and family history prompt a specialist discussion about intracranial arterial imaging. The chart does not identify which vascular beds were affected in the family."
+      },
+      {
+        "id": "S4.image_neck",
+        "decision": "recommend",
+        "priority": "low",
+        "reason": "Given the aneurysm and family history, consider cervical arterial imaging with the specialist after clarifying the family’s vascular history."
+      },
+      {
+        "id": "S4.image_abdomen",
+        "decision": "recommend",
+        "priority": "low",
+        "reason": "Discuss with the specialist whether the family history and thoracic aneurysm justify imaging the abdominal aorta."
+      }
+    ],
+    "impression": "Aortic root aneurysm measuring 45.8 mm in a 38-year-old with a bicuspid valve on prior echo, a family history of aortic aneurysm and systolic BP of 165 mmHg. Recommend cardiology and medical genetics referrals, repeat aortic imaging in 6 to 12 months and blood pressure review, with specialist consideration of imaging the intracranial arteries, cervical arteries and abdominal aorta given the family history.",
+    "note_for_reviewer": "The prior echo establishes valve morphology. No comparable prior diameter is supplied to calculate growth. Head, neck and abdominal imaging are separate considerations for specialist review."
+  },
+  "agreement": {
+    "S3.root_asc_dilated": {
+      "tree": true,
+      "llm": "yes",
+      "agree": true
+    },
+    "S3.root_asc_aneurysm": {
+      "tree": true,
+      "llm": "yes",
+      "agree": true
+    },
+    "S3.arch_desc_dilated": {
+      "tree": false,
+      "llm": "no",
+      "agree": true
+    },
+    "S3.new_finding": {
+      "tree": true,
+      "llm": "yes",
+      "agree": true
+    },
+    "S3.young_onset": {
+      "tree": true,
+      "llm": "yes",
+      "agree": true
+    },
+    "S3.heritable": {
+      "tree": true,
+      "llm": "yes",
+      "agree": true
+    },
+    "S3.bav_aortopathy": {
+      "tree": true,
+      "llm": "yes",
+      "agree": true
+    },
+    "S3.bp_above_target": {
+      "tree": true,
+      "llm": "yes",
+      "agree": true
+    },
+    "S4.order_tte": {
+      "tree": false,
+      "llm": "not_now",
+      "agree": true
+    },
+    "S4.order_gated_cta": {
+      "tree": false,
+      "llm": "not_now",
+      "agree": true
+    },
+    "S4.order_ecg": {
+      "tree": false,
+      "llm": "not_now",
+      "agree": true
+    },
+    "S4.order_surveillance": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    },
+    "S4.refer_cardiology": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    },
+    "S4.refer_genetics": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    },
+    "S4.specialist_followup": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    },
+    "S4.manage_bp": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    },
+    "S4.image_head": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    },
+    "S4.image_neck": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    },
+    "S4.image_abdomen": {
+      "tree": true,
+      "llm": "recommend",
+      "agree": true
+    }
+  }
+}

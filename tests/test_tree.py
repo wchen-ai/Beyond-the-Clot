@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from beyond_the_clot import ehr, paths, tree as T
+from beyond_the_clot import ehr, llm, paths, tree as T
 from beyond_the_clot.case import load_case
 from beyond_the_clot.plan import build_plan, to_markdown
 
@@ -116,6 +116,25 @@ class DemoCases(unittest.TestCase):
             self.assertEqual(plan["summary"]["study_class"], case)
             self.assertEqual([a["id"] for a in plan["suggested_actions"]], expected, case)
             self.assertIn("Draft for clinician review", to_markdown(plan))
+
+    def test_saved_llm_outputs_cover_the_current_tree(self):
+        for case in self.EXPECTED:
+            with self.subTest(case=case):
+                case_dir = paths.DEMO / case
+                record = json.loads((case_dir / "output" / "llm_plan.json").read_text(encoding="utf-8"))
+                self.assertEqual(record["case_id"], case)
+                self.assertEqual(record["tree_version"], self.tree["version"])
+                output = record["output"]
+                for stage, key in [(3, "questions"), (4, "actions")]:
+                    self.assertCountEqual([n["id"] for n in T.nodes_of(self.tree, stage)],
+                                          [item["id"] for item in output[key]])
+                    self.assertTrue(all(item["reason"].strip() for item in output[key]))
+                meta, regions, events = load_case(case_dir)
+                results = T.run(self.tree, regions, events, meta["study"]["datetime"])["results"]
+                agreement = llm.compare(self.tree, results, output)
+                self.assertEqual(record["agreement"], agreement)
+                if record.get("source") == "simulation":
+                    self.assertTrue(all(item["agree"] for item in agreement.values()))
 
     def test_aneurysm_sentence(self):
         meta, regions, ev = load_case(paths.DEMO / "aneurysm")

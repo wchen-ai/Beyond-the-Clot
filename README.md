@@ -27,7 +27,7 @@ This is the RSNA hackathon version: a small, readable tree (4 + 12 + 8 + 11 node
 
 LLM-based reasoning has two buttons:
 
-- **Simulate API output** shows a recorded model response for Patient B (Claude Opus 5.5, `demo/<case>/output/llm_plan.json`).
+- **Simulate API output** shows a prepared response for either baseline case. Select a Stage 3 question or Stage 4 action to see the patient-specific reason. Each example is stored in `demo/<case>/output/llm_plan.json`.
 - **Run with my API key** calls Anthropic or OpenAI straight from your browser. The key stays in the page's memory,
   is sent only to the provider, and is gone when you reload.
 
@@ -78,7 +78,7 @@ Rebuild the live demo's data after changing the tree or a case:
 
 ```bash
 pip install -e ".[web]"
-p2p export-web                   # writes docs/data/: tree, cases, CT slices, 3D models, recorded LLM outputs
+p2p export-web                   # writes docs/data/: tree, cases, CT slices, 3D models, saved LLM examples
 ```
 
 Tests: `python -m pytest` (or `python -m unittest discover tests`).

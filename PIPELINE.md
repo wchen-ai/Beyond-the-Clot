@@ -101,7 +101,7 @@ The model must return JSON that matches a schema built from the tree: an answer 
 for every question; a decision (`recommend`, `not_now`), a priority and a reason for every action; an impression for
 the report; and a note for the reviewer. It may only choose among the listed actions.
 
-The output is then compared node by node with the tree-based result (`agreement` in `output/llm_plan.json`). Patient B includes the original recorded response for the normal case. The revised aneurysm scenario runs the current tree and has no recorded model response for the current plan.
+The output is compared node by node with the tree-based result (`agreement` in `output/llm_plan.json`). Both demo cases include a prepared example marked `source: simulation`. These examples use the original measurements and chart evidence for each case. With edited what-if values, the browser compares the saved example against the recalculated tree. A live API run uses the edited inputs.
 
 API keys are read from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`). They are never written to a file.
 The model id selects the provider: ids that start with `claude` go to Anthropic, the others to OpenAI.
@@ -114,7 +114,7 @@ The model id selects the provider: ids that start with `claude` go to Anthropic,
 |---|---|
 | `tree.js` | the tree |
 | `cases.js` | the two cases: patient label, study, measurements, EHR rows |
-| `llm_sim.js` | the recorded LLM outputs (the "Simulate API output" button) |
+| `llm_sim.js` | saved case responses for the "Simulate API output" button, with their source and tree version |
 | `<case>/ct.jpg`, `ovl.png` | 36 axial slices, 384 px, with the four-region mask as an overlay |
 | `<case>/mesh.js` | the 3D surface of the four regions and the branches, the centerline and the measurement rings |
 

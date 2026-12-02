@@ -2,7 +2,7 @@
 
   data/tree.js            the tree file, as window.P2P_TREE
   data/cases.js           per case: patient label, study, measurements, EHR rows, CT sheet layout   (window.P2P_CASES)
-  data/llm_sim.js         recorded LLM outputs (output/llm_plan.json of each case), for "Simulate API output"
+  data/llm_sim.js         saved examples (output/llm_plan.json of each case), for "Simulate API output"
   data/<case>/ct.jpg      36 axial CT slices in one 6 x 6 sheet (needs <case>/ct.nii.gz, which is not in the repo)
   data/<case>/ovl.png     the four-region segmentation on the same sheet, transparent elsewhere
   data/<case>/mesh.js     3D model of the aorta: region surfaces, centerline and one ring per measurement site
@@ -345,11 +345,12 @@ def export(demo_root, tree_path, site_dir, images=True):
         rec = d / "output" / "llm_plan.json"
         if rec.exists():
             r = json.loads(rec.read_text(encoding="utf-8"))
-            sims[cid] = {k: r.get(k) for k in ("model", "tree_version", "served_model", "status", "latency_s", "input_tokens",
-                                               "output_tokens", "output")}
+            fields = ("source", "model", "tree_version", "served_model", "status", "latency_s",
+                      "input_tokens", "output_tokens", "output")
+            sims[cid] = {k: r[k] for k in fields if k in r}
     order = {"aneurysm": 0, "dilation": 1, "normal": 2}
     cases.sort(key=lambda c: order.get(c["study_class"], 9))
     _js(data / "cases.js", "P2P_CASES", {"thresholds_mm": T.THRESHOLDS_MM, "region_names": T.REGION_NAME, "cases": cases})
     _js(data / "llm_sim.js", "P2P_LLM_SIM", {"tree_version": tree["version"], "cases": sims})
-    log.info("site data: %d cases, %d recorded LLM outputs -> %s", len(cases), len(sims), data)
+    log.info("site data: %d cases, %d saved LLM examples -> %s", len(cases), len(sims), data)
     return cases

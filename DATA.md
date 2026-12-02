@@ -32,7 +32,7 @@ No row of `ehr.csv` describes a real person. The names do not belong to the peop
 | `output/aorta_4regions_seg.nii.gz` | Label map on the CT grid: 1 root, 2 ascending, 3 arch, 4 descending |
 | `output/centerline/` | Centerline, branches and diameter profile |
 | `output/plan.json`, `plan.md` | The tree-based plan |
-| `output/llm_plan.json` | The recorded LLM-based run for Patient B. The earlier aneurysm run is archived separately and is excluded from the live demo. |
+| `output/llm_plan.json` | Each baseline case has a prepared example marked `source: simulation`, with answers and reasons for every Stage 3 and 4 node. Earlier provider responses are kept in each case’s `llm_plan.demo-1.0.archived.json`. |
 
 The CT volumes are not in the repository (`demo/*/ct.nii.gz` is ignored). They are needed only to rebuild the CT
 slices of the live demo (`p2p export-web`); get them from INSPECT by image id. `p2p export-web --no-images` rebuilds

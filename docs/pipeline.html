@@ -2,8 +2,8 @@
 <!--
   Beyond the Clot live demo, page 2: Stage 1 to 4 for one case.
   The page draws whatever tree it is given (data/tree.js) and
-  reasons along it in the browser: tree-based (assets/engine.js) or LLM-based (your API key, or the recorded output).
-  URL options: ?case=aneurysm|normal  &mode=tree|llm  &anim=0 (no animation)  &sim=1 (show the recorded LLM output)
+  reasons along it in the browser: tree-based (assets/engine.js) or LLM-based (your API key, or a saved example).
+  URL options: ?case=aneurysm|normal  &mode=tree|llm  &anim=0 (no animation)  &sim=1 (show the saved example)
                &node=<id> (open one node)
 -->
 <html lang="en">
@@ -148,7 +148,8 @@ function play() {
 function recompute() {           // after a what-if change: no animation, pulse what changed
   const before = {}; TREE.nodes.forEach(n => { before[n.id] = JSON.stringify(describe(n)); });
   compute();
-  if (mode === 'llm' && llm[cur]) { delete llm[cur]; P2P.nodesOf(TREE, 3, 4).forEach(n => revealed.delete(n.id)); }
+  delete llm[cur];
+  if (mode === 'llm') P2P.nodesOf(TREE, 3, 4).forEach(n => revealed.delete(n.id));
   refresh();
   TREE.nodes.forEach(n => { if (JSON.stringify(describe(n)) !== before[n.id]) tv.pulse(n.id); });
 }
@@ -157,15 +158,15 @@ function recompute() {           // after a what-if change: no animation, pulse 
 function showLLM(rec, source) {
   llm[cur] = { rec: rec, source: source, agreement: rec.output ? P2P.compare(TREE, run.results, rec.output) : {} };
   form.busy = false; stop();
+  P2P.nodesOf(TREE, 1, 2).forEach(n => revealed.add(n.id));
   const todo = revealOrder().filter(n => n.stage >= 3); todo.forEach(n => revealed.delete(n.id));
   if (!ANIM) { todo.forEach(n => revealed.add(n.id)); refresh(); return; }
   refresh(); reveal(todo);
 }
 function simulate() {
   const rec = SIM.cases[cur]; form.error = '';
-  if (!rec) { form.error = 'No recorded output for this case.'; refresh(); return; }
-  form.busy = 'Replaying the recorded call to ' + rec.model + '…'; refresh();
-  timers.push(setTimeout(() => showLLM(rec, 'recorded'), ANIM ? 1100 : 0));
+  if (!rec || !rec.output) { form.error = 'No saved example is available for this case.'; refresh(); return; }
+  showLLM(rec, 'saved');
 }
 function live() {
   keepForm();
@@ -201,7 +202,7 @@ function resultTree() {
 function resultLLM() {
   const L = llm[cur], rec = SIM.cases[cur], p = form.provider;
   let h = '<h3>LLM-based reasoning</h3><div class="small" style="margin-bottom:10px">The model gets the same Stage 1 and 2 values and the same Stage 3 and 4 nodes, and answers every node. Its answers are then compared with the tree.</div>' +
-    '<div class="row" style="margin-bottom:10px"><button class="btn g" id="simBtn"' + (!rec || form.busy ? ' disabled' : '') + '>Simulate API output</button><span class="small muted">' + (rec ? 'recorded: ' + esc(rec.model) : 'Revised case. A recorded example is available for Patient B.') + '</span></div>' +
+    '<div class="row" style="margin-bottom:10px"><button class="btn g" id="simBtn"' + (!rec || !rec.output || form.busy ? ' disabled' : '') + '>Simulate API output</button><span class="small muted">' + (rec && rec.output ? (rec.source === 'simulation' ? 'Prepared example for ' + esc(cs().patient.tab) : 'Recorded API response') : 'No saved example for this case') + '</span></div>' +
     '<label class="field"><span>Provider</span><select id="prov"><option value="anthropic"' + (p === 'anthropic' ? ' selected' : '') + '>Anthropic</option><option value="openai"' + (p === 'openai' ? ' selected' : '') + '>OpenAI</option></select></label>' +
     '<label class="field"><span>Model</span><input type="text" id="model" value="' + esc(form.model[p]) + '" placeholder="' + (p === 'openai' ? 'model id your key can use' : 'claude-opus-5-5') + '" spellcheck="false"></label>' +
     '<label class="field"><span>Your API key</span><input type="password" id="key" value="' + esc(apiKey) + '" placeholder="' + (p === 'openai' ? 'sk-…' : 'sk-ant-…') + '" autocomplete="off" spellcheck="false"></label>' +
@@ -212,8 +213,13 @@ function resultLLM() {
   if (form.showPrompt) { const pr = P2P.prompt(TREE, cs(), run.values); h += '<h3>Prompt</h3><pre class="prompt">[system]\n' + esc(pr.system) + '\n\n[user]\n' + esc(pr.user) + '</pre>'; }
   if (L) {
     const r = L.rec, o = r.output || {}, ag = L.agreement, keys = Object.keys(ag), nAgree = keys.filter(k => ag[k].agree).length, total = P2P.nodesOf(TREE, 3, 4).length;
-    h += '<h3>' + (L.source === 'recorded' ? 'Recorded output' : 'Live output') + '</h3><div class="small muted">' + esc(r.served_model || r.model) + ' &middot; ' + esc(r.latency_s) + ' s &middot; ' + esc(r.input_tokens) + ' in / ' + esc(r.output_tokens) + ' out tokens</div>';
-    if (L.source === 'recorded' && (hasWhatIf() || r.tree_version !== TREE.version)) h += '<div class="warnbox">This recording uses an earlier tree or different inputs. Agreement below compares it with the current result.</div>';
+    if (L.source === 'saved' && r.source === 'simulation') {
+      h += '<h3>Simulated output</h3><div class="small muted">Prepared from the baseline case and tree ' + esc(r.tree_version) + '.</div>';
+    } else {
+      h += '<h3>' + (L.source === 'live' ? 'Live output' : 'Recorded output') + '</h3><div class="small muted">' + esc(r.served_model || r.model) + ' &middot; ' + esc(r.latency_s) + ' s &middot; ' + esc(r.input_tokens) + ' in / ' + esc(r.output_tokens) + ' out tokens</div>';
+    }
+    if (L.source === 'saved' && hasWhatIf()) h += '<div class="warnbox">The saved example uses the original case. The comparison uses your edited values.</div>';
+    if (L.source === 'saved' && r.tree_version !== TREE.version) h += '<div class="warnbox">The saved output uses a different or unspecified tree version.</div>';
     h += '<div class="agree' + (nAgree === total ? '' : ' diff') + '">Agrees with the tree on ' + nAgree + ' of ' + total + ' nodes' + (keys.length < total ? ' (' + (total - keys.length) + ' not answered)' : '') + '</div>';
     h += '<div class="sentence">' + esc(o.impression || '') + '</div>';
     if (o.note_for_reviewer) h += '<h3>Note for the reviewer</h3><div class="small" style="line-height:1.45">' + esc(o.note_for_reviewer) + '</div>';
@@ -254,7 +260,7 @@ function nodePane() {
     return h;
   }
   const r = run.results[n.id], a = mode === 'llm' ? llmAnswer(n) : null;
-  if (a) h += '<h3>LLM answer</h3><div class="sentence"><b>' + esc(a.answer || (a.decision === 'recommend' ? 'recommend, ' + a.priority + ' priority' : 'not now')) + '</b>. ' + esc(a.reason) + '</div>';
+  if (a) h += '<h3>' + (llm[cur].rec.source === 'simulation' ? 'Simulated answer' : 'LLM answer') + '</h3><div class="sentence"><b>' + esc(a.answer || (a.decision === 'recommend' ? 'recommend, ' + a.priority + ' priority' : 'not now')) + '</b>. ' + esc(a.reason) + '</div>';
   h += '<h3>Tree rule: ' + (r.value ? (n.stage === 3 ? 'yes' : 'suggested') : (n.stage === 3 ? 'no' : 'not suggested')) + '</h3><div class="small muted" style="margin-bottom:4px">' + (r.mode === 'manual' ? 'Clinician discretion. This option starts unselected.' : n.rule.any_of ? 'Requires the listed conditions and at least one of the two sites.' : r.conditions.length ? (r.mode === 'any' ? 'True when ANY of these is met' : 'True when ALL of these are met') : 'No automatic selection criterion.') + '</div>';
   h += r.conditions.map(c => '<div class="cond ' + (c.met ? 'met' : 'unmet') + '"><i>' + (c.met ? '&#10003;' : '&#10007;') + '</i><span><a data-go="' + esc(c.node) + '">' + (c.alternative ? 'Either site · ' : '') + esc(P2P.conditionText(TREE, c)) + '</a></span></div>').join('');
   if ((n.guideline || []).length) {
@@ -315,7 +321,7 @@ const problems = P2P.validate(TREE);
 if (problems.length) $('problems').innerHTML = '<div class="errbox"><b>The tree has ' + problems.length + ' problem(s):</b> ' + problems.map(esc).join('; ') + '</div>';
 tv.render(TREE);
 compute();
-if (qs.get('sim') === '1' && SIM.cases[cur]) { mode = 'llm'; llm[cur] = { rec: SIM.cases[cur], source: 'recorded', agreement: P2P.compare(TREE, run.results, SIM.cases[cur].output) }; }
+if (qs.get('sim') === '1' && SIM.cases[cur] && SIM.cases[cur].output) { mode = 'llm'; llm[cur] = { rec: SIM.cases[cur], source: 'saved', agreement: P2P.compare(TREE, run.results, SIM.cases[cur].output) }; }
 play();
 window.P2P_PAGE = { state: () => ({ cur: cur, mode: mode, revealed: revealed.size, llm: Object.keys(llm) }) };
 })();
