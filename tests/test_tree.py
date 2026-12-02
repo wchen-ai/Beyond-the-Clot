@@ -94,7 +94,7 @@ class Reader(unittest.TestCase):
 
 class DemoCases(unittest.TestCase):
     EXPECTED = {
-        "aneurysm": ["S4.order_tte", "S4.order_gated_cta", "S4.order_surveillance", "S4.refer_cardiology", "S4.refer_genetics"],
+        "aneurysm": ["S4.refer_cardiology", "S4.refer_genetics"],
         "dilation": ["S4.order_tte", "S4.order_ecg", "S4.order_surveillance", "S4.refer_cardiology"],
         "normal": [],
     }
@@ -105,7 +105,7 @@ class DemoCases(unittest.TestCase):
 
     def test_shipped_tree(self):
         self.assertEqual(T.validate(self.tree), [])
-        self.assertEqual([len(T.nodes_of(self.tree, s)) for s in (1, 2, 3, 4)], [4, 11, 10, 6])
+        self.assertEqual([len(T.nodes_of(self.tree, s)) for s in (1, 2, 3, 4)], [4, 12, 11, 6])
         for n in T.nodes_of(self.tree, 4):
             self.assertIn(n["kind"], ("order", "referral"))
 
@@ -120,8 +120,14 @@ class DemoCases(unittest.TestCase):
     def test_aneurysm_sentence(self):
         meta, regions, ev = load_case(paths.DEMO / "aneurysm")
         s = build_plan(self.tree, meta, regions, ev)["summary"]["sentence"]
-        self.assertEqual(s[0], "Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve.")
-        self.assertTrue(s[1].startswith("Consider echocardiogram, ECG-gated CTA of the thoracic aorta"))
+        self.assertEqual(s[0], "Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram.")
+        self.assertEqual(s[1], "Consider cardiology referral and genetics referral.")
+
+    def test_echo_procedure_alone_does_not_select_the_referral_only_handoff(self):
+        meta, regions, ev = load_case(paths.DEMO / "aneurysm")
+        ev = [e for e in ev if e["code"] != "ECHO_REPORT/BAV"]
+        plan = build_plan(self.tree, meta, regions, ev)
+        self.assertIn("S4.order_tte", [a["id"] for a in plan["suggested_actions"]])
 
     def test_scenarios_are_marked_fictitious(self):
         for case in self.EXPECTED:

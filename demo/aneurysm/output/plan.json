@@ -18,10 +18,10 @@
  },
  "tree": {
   "name": "Incidental thoracic aortic finding: demo tree",
-  "version": "demo-1.0"
+  "version": "demo-1.1"
  },
- "ehr_rows": 17,
- "ehr_rows_before_ct": 16,
+ "ehr_rows": 18,
+ "ehr_rows_before_ct": 17,
  "stage_1": [
   {
    "id": "S1.root",
@@ -115,8 +115,8 @@
    "found": true,
    "evidence": {
     "time": "2015-03-26T14:05",
-    "code": "ICD10CM/Q23.1",
-    "description": "Bicuspid aortic valve",
+    "code": "ECHO_REPORT/BAV",
+    "description": "bicuspid aortic valve on prior echocardiogram",
     "value": "",
     "unit": ""
    },
@@ -167,6 +167,22 @@
     "value": "",
     "unit": ""
    },
+   "what_if": false
+  },
+  {
+   "id": "S2.echo_bav",
+   "label": "Prior echocardiogram documents a bicuspid aortic valve",
+   "unit": null,
+   "value": true,
+   "found": true,
+   "evidence": {
+    "time": "2015-03-26T14:05",
+    "code": "ECHO_REPORT/BAV",
+    "description": "bicuspid aortic valve on prior echocardiogram",
+    "value": "",
+    "unit": ""
+   },
+   "earlier": null,
    "what_if": false
   },
   {
@@ -470,13 +486,37 @@
      "text": "Blood pressure above target (SBP ≥ 130): yes"
     }
    ]
+  },
+  {
+   "id": "S3.specialist_handoff",
+   "label": "Use the specialist-referral pathway in this demo?",
+   "value": true,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.young_onset",
+     "op": "yes",
+     "value": null,
+     "actual": true,
+     "met": true,
+     "text": "Aneurysm before age 60: yes"
+    },
+    {
+     "node": "S2.echo_bav",
+     "op": "yes",
+     "value": null,
+     "actual": true,
+     "met": true,
+     "text": "Prior echocardiogram documents a bicuspid aortic valve: yes"
+    }
+   ]
   }
  ],
  "stage_4": [
   {
    "id": "S4.order_tte",
    "label": "Order transthoracic echocardiogram",
-   "value": true,
+   "value": false,
    "mode": "all",
    "conditions": [
     {
@@ -494,6 +534,14 @@
      "actual": false,
      "met": true,
      "text": "Echocardiogram in the last 12 months: not found"
+    },
+    {
+     "node": "S3.specialist_handoff",
+     "op": "no",
+     "value": null,
+     "actual": true,
+     "met": false,
+     "text": "Use the specialist-referral pathway in this demo: yes"
     }
    ],
    "kind": "order",
@@ -511,12 +559,14 @@
     "Root or ascending aorta dilated (≥ 40 mm): yes",
     "Echocardiogram in the last 12 months: not found"
    ],
-   "missing": []
+   "missing": [
+    "Use the specialist-referral pathway in this demo: yes"
+   ]
   },
   {
    "id": "S4.order_gated_cta",
    "label": "Order ECG-gated CT angiography of the thoracic aorta",
-   "value": true,
+   "value": false,
    "mode": "all",
    "conditions": [
     {
@@ -534,6 +584,14 @@
      "actual": false,
      "met": true,
      "text": "Aortic CTA or MRA in the last 12 months: not found"
+    },
+    {
+     "node": "S3.specialist_handoff",
+     "op": "no",
+     "value": null,
+     "actual": true,
+     "met": false,
+     "text": "Use the specialist-referral pathway in this demo: yes"
     }
    ],
    "kind": "order",
@@ -558,7 +616,9 @@
     "Root or ascending aneurysm (≥ 45 mm): yes",
     "Aortic CTA or MRA in the last 12 months: not found"
    ],
-   "missing": []
+   "missing": [
+    "Use the specialist-referral pathway in this demo: yes"
+   ]
   },
   {
    "id": "S4.order_ecg",
@@ -605,7 +665,7 @@
   {
    "id": "S4.order_surveillance",
    "label": "Order follow-up aortic imaging in 6 to 12 months",
-   "value": true,
+   "value": false,
    "mode": "all",
    "conditions": [
     {
@@ -615,6 +675,14 @@
      "actual": true,
      "met": true,
      "text": "Is the finding new: yes"
+    },
+    {
+     "node": "S3.specialist_handoff",
+     "op": "no",
+     "value": null,
+     "actual": true,
+     "met": false,
+     "text": "Use the specialist-referral pathway in this demo: yes"
     }
    ],
    "kind": "order",
@@ -631,7 +699,9 @@
    "because": [
     "Is the finding new: yes"
    ],
-   "missing": []
+   "missing": [
+    "Use the specialist-referral pathway in this demo: yes"
+   ]
   },
   {
    "id": "S4.refer_cardiology",
@@ -759,36 +829,18 @@
   "history": [
    "age 38",
    "systolic BP 165 mmHg",
-   "bicuspid aortic valve"
+   "bicuspid aortic valve on prior echocardiogram"
   ],
   "actions": [
-   "S4.order_tte",
-   "S4.order_gated_cta",
-   "S4.order_surveillance",
    "S4.refer_cardiology",
    "S4.refer_genetics"
   ],
   "sentence": [
-   "Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve.",
-   "Consider echocardiogram, ECG-gated CTA of the thoracic aorta, follow-up aortic imaging in 6 to 12 months, cardiology referral and genetics referral."
+   "Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram.",
+   "Consider cardiology referral and genetics referral."
   ]
  },
  "suggested_actions": [
-  {
-   "id": "S4.order_tte",
-   "label": "Order transthoracic echocardiogram",
-   "kind": "order"
-  },
-  {
-   "id": "S4.order_gated_cta",
-   "label": "Order ECG-gated CT angiography of the thoracic aorta",
-   "kind": "order"
-  },
-  {
-   "id": "S4.order_surveillance",
-   "label": "Order follow-up aortic imaging in 6 to 12 months",
-   "kind": "order"
-  },
   {
    "id": "S4.refer_cardiology",
    "label": "Refer to cardiology (aortic clinic)",

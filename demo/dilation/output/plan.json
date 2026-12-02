@@ -18,7 +18,7 @@
  },
  "tree": {
   "name": "Incidental thoracic aortic finding: demo tree",
-  "version": "demo-1.0"
+  "version": "demo-1.1"
  },
  "ehr_rows": 13,
  "ehr_rows_before_ct": 12,
@@ -150,6 +150,16 @@
   {
    "id": "S2.prior_tte",
    "label": "Echocardiogram in the last 12 months",
+   "unit": null,
+   "value": false,
+   "found": false,
+   "evidence": null,
+   "earlier": null,
+   "what_if": false
+  },
+  {
+   "id": "S2.echo_bav",
+   "label": "Prior echocardiogram documents a bicuspid aortic valve",
    "unit": null,
    "value": false,
    "found": false,
@@ -452,6 +462,30 @@
      "text": "Blood pressure above target (SBP ≥ 130): yes"
     }
    ]
+  },
+  {
+   "id": "S3.specialist_handoff",
+   "label": "Use the specialist-referral pathway in this demo?",
+   "value": false,
+   "mode": "all",
+   "conditions": [
+    {
+     "node": "S3.young_onset",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Aneurysm before age 60: no"
+    },
+    {
+     "node": "S2.echo_bav",
+     "op": "yes",
+     "value": null,
+     "actual": false,
+     "met": false,
+     "text": "Prior echocardiogram documents a bicuspid aortic valve: not found"
+    }
+   ]
   }
  ],
  "stage_4": [
@@ -476,6 +510,14 @@
      "actual": false,
      "met": true,
      "text": "Echocardiogram in the last 12 months: not found"
+    },
+    {
+     "node": "S3.specialist_handoff",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Use the specialist-referral pathway in this demo: no"
     }
    ],
    "kind": "order",
@@ -491,7 +533,8 @@
    "note": null,
    "because": [
     "Root or ascending aorta dilated (≥ 40 mm): yes",
-    "Echocardiogram in the last 12 months: not found"
+    "Echocardiogram in the last 12 months: not found",
+    "Use the specialist-referral pathway in this demo: no"
    ],
    "missing": []
   },
@@ -516,6 +559,14 @@
      "actual": false,
      "met": true,
      "text": "Aortic CTA or MRA in the last 12 months: not found"
+    },
+    {
+     "node": "S3.specialist_handoff",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Use the specialist-referral pathway in this demo: no"
     }
    ],
    "kind": "order",
@@ -537,7 +588,8 @@
    ],
    "note": "The index CT pulmonary angiogram is not ECG-gated, so root and ascending diameters need confirmation.",
    "because": [
-    "Aortic CTA or MRA in the last 12 months: not found"
+    "Aortic CTA or MRA in the last 12 months: not found",
+    "Use the specialist-referral pathway in this demo: no"
    ],
    "missing": [
     "Root or ascending aneurysm (≥ 45 mm): no"
@@ -597,6 +649,14 @@
      "actual": true,
      "met": true,
      "text": "Is the finding new: yes"
+    },
+    {
+     "node": "S3.specialist_handoff",
+     "op": "no",
+     "value": null,
+     "actual": false,
+     "met": true,
+     "text": "Use the specialist-referral pathway in this demo: no"
     }
    ],
    "kind": "order",
@@ -611,7 +671,8 @@
    ],
    "note": null,
    "because": [
-    "Is the finding new: yes"
+    "Is the finding new: yes",
+    "Use the specialist-referral pathway in this demo: no"
    ],
    "missing": []
   },

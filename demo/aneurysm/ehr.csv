@@ -5,6 +5,7 @@ time,code,description,value,unit
 2015-03-12T10:20,ICD10CM/I10,Essential (primary) hypertension,,
 2015-03-26T14:05,CPT4/93306,Transthoracic echocardiogram,,
 2015-03-26T14:05,ICD10CM/Q23.1,Bicuspid aortic valve,,
+2015-03-26T14:05,ECHO_REPORT/BAV,bicuspid aortic valve on prior echocardiogram,,
 2017-11-08T09:15,VISIT/primary_care,Primary care visit,,
 2017-11-08T09:20,LOINC/8480-6,Systolic blood pressure,148,mmHg
 2017-11-08T09:20,LOINC/8462-4,Diastolic blood pressure,92,mmHg

@@ -104,9 +104,7 @@ The model must return JSON that matches a schema built from the tree: an answer 
 for every question; a decision (`recommend`, `not_now`), a priority and a reason for every action; an impression for
 the report; and a note for the reviewer. It may only choose among the listed actions.
 
-The output is then compared node by node with the tree-based result (`agreement` in `output/llm_plan.json`). On the
-three demo cases Claude Opus 5.5 agrees with the tree on all 16 nodes, and adds caveats the tree cannot express, for
-example that a 45.8 mm root on a non-gated study sits just above the threshold.
+The output is then compared node by node with the tree-based result (`agreement` in `output/llm_plan.json`). The dilation and normal cases include their original recorded responses. The revised aneurysm scenario runs the current tree and has no recorded model response for its two-referral handoff.
 
 API keys are read from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`). They are never written to a file.
 The model id selects the provider: ids that start with `claude` go to Anthropic, the others to OpenAI.

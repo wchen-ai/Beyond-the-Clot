@@ -143,7 +143,7 @@ def reason(tree, study, values, results, model="claude-opus-5-5"):
     """Ask one model. Provider from the model id: claude-* -> Anthropic, otherwise OpenAI."""
     x = prompt(tree, study, values)
     t0 = time.time()
-    rec = {"model": model, **(call_anthropic if model.startswith("claude") else call_openai)(model, x)}
+    rec = {"model": model, "tree_version": tree.get("version"), **(call_anthropic if model.startswith("claude") else call_openai)(model, x)}
     rec["latency_s"] = round(time.time() - t0, 1)
     try:
         rec["output"] = json.loads(rec["text"])

@@ -4,33 +4,14 @@
 
 - Patient: Gerald M. Whitcombe, Male, age 38.4 (fictitious scenario)
 - Study: CT Angiogram Chest, PE Protocol, 2018-04-09T09:00
-- Tree: Incidental thoracic aortic finding: demo tree (demo-1.0)
-- EHR: 16 of 17 rows are before the CT
+- Tree: Incidental thoracic aortic finding: demo tree (demo-1.1)
+- EHR: 17 of 18 rows are before the CT
 
 ## Summary
 
-Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve. Consider echocardiogram, ECG-gated CTA of the thoracic aorta, follow-up aortic imaging in 6 to 12 months, cardiology referral and genetics referral.
+Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram. Consider cardiology referral and genetics referral.
 
 ## Suggested orders and referrals
-
-### Order transthoracic echocardiogram (order)
-
-- Because: Root or ascending aorta dilated (≥ 40 mm): yes
-- Because: Echocardiogram in the last 12 months: not found
-- Guideline §6.4.3.1, COR 1, LOE C-LD: "In patients with a dilated thoracic aorta, a TTE is recommended at the time of diagnosis to assess aortic valve anatomy, aortic valve function, and thoracic aortic diameters."
-
-### Order ECG-gated CT angiography of the thoracic aorta (order)
-
-- Because: Root or ascending aneurysm (≥ 45 mm): yes
-- Because: Aortic CTA or MRA in the last 12 months: not found
-- Guideline §3.1, COR 1, LOE C-EO: "In patients with known or suspected aortic disease, when performing CT or MR imaging, it is recommended that the root and ascending aortic diameters be measured from inner-edge to inner-edge, using an electrocardiographic-synchronized technique."
-- Guideline §6.4.3.1, COR 2a, LOE C-LD: "In patients with a dilated thoracic aorta, a CT or MRI at the time of diagnosis is reasonable to assess thoracic aortic anatomy and diameters."
-- Note: The index CT pulmonary angiogram is not ECG-gated, so root and ascending diameters need confirmation.
-
-### Order follow-up aortic imaging in 6 to 12 months (order)
-
-- Because: Is the finding new: yes
-- Guideline §6.4.3.1, COR 2a, LOE C-LD: "In patients with a dilated thoracic aorta, follow-up imaging (with TTE, CT, or MRI, as appropriate based on individual anatomy) in 6 to 12 months is reasonable to determine the rate of aortic enlargement; if stable, surveillance imaging every 6 to 24 months (depending on aortic diameter) is reasonable."
 
 ### Refer to cardiology (aortic clinic) (referral)
 
@@ -48,7 +29,10 @@ Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, 
 
 ## Not suggested
 
+- Order transthoracic echocardiogram: Use the specialist-referral pathway in this demo: yes
+- Order ECG-gated CT angiography of the thoracic aorta: Use the specialist-referral pathway in this demo: yes
 - Order 12-lead ECG: 12-lead ECG in the last 12 months: yes
+- Order follow-up aortic imaging in 6 to 12 months: Use the specialist-referral pathway in this demo: yes
 
 ## Stage 1: measurement
 
@@ -66,11 +50,12 @@ Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, 
 | Age at the CT | 38.4 y |
 | Hypertension | yes (2015-03-12, ICD10CM/I10) |
 | Systolic blood pressure | 165 mmHg (2018-04-09, LOINC/8480-6) |
-| Bicuspid aortic valve | yes (2015-03-26, ICD10CM/Q23.1) |
+| Bicuspid aortic valve | yes (2015-03-26, ECHO_REPORT/BAV) |
 | Family history of aortic disease | not found |
 | Marfan or Ehlers-Danlos syndrome | not found |
 | Aortic aneurysm already diagnosed | not found |
 | Echocardiogram in the last 12 months | not found (last 2015-03-26, outside the window) |
+| Prior echocardiogram documents a bicuspid aortic valve | yes (2015-03-26, ECHO_REPORT/BAV) |
 | Aortic CTA or MRA in the last 12 months | not found |
 | 12-lead ECG in the last 12 months | yes (2018-04-09, CPT4/93000) |
 | Cardiology visit in the last 12 months | not found |
@@ -89,3 +74,4 @@ Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, 
 | Bicuspid valve with a dilated aorta? | yes | ALL of: ✓ Bicuspid aortic valve: yes; ✓ Root or ascending aorta dilated (≥ 40 mm): yes |
 | Blood pressure above target (SBP ≥ 130)? | yes | ALL of: ✓ Any thoracic aortic dilation: yes; ✓ Systolic blood pressure 165 mmHg (needs >= 130) |
 | Specialist aortic follow-up needed? | yes | ANY of: ✓ Root or ascending aneurysm (≥ 45 mm): yes; ✓ Risk factor for heritable aortic disease: yes; ✓ Bicuspid valve with a dilated aorta: yes; ✓ Blood pressure above target (SBP ≥ 130): yes |
+| Use the specialist-referral pathway in this demo? | yes | ALL of: ✓ Aneurysm before age 60: yes; ✓ Prior echocardiogram documents a bicuspid aortic valve: yes |

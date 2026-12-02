@@ -345,7 +345,7 @@ def export(demo_root, tree_path, site_dir, images=True):
         rec = d / "output" / "llm_plan.json"
         if rec.exists():
             r = json.loads(rec.read_text(encoding="utf-8"))
-            sims[cid] = {k: r.get(k) for k in ("model", "served_model", "status", "latency_s", "input_tokens",
+            sims[cid] = {k: r.get(k) for k in ("model", "tree_version", "served_model", "status", "latency_s", "input_tokens",
                                                "output_tokens", "output")}
     order = {"aneurysm": 0, "dilation": 1, "normal": 2}
     cases.sort(key=lambda c: order.get(c["study_class"], 9))

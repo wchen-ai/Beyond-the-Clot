@@ -200,7 +200,7 @@ function resultTree() {
 function resultLLM() {
   const L = llm[cur], rec = SIM.cases[cur], p = form.provider;
   let h = '<h3>LLM-based reasoning</h3><div class="small" style="margin-bottom:10px">The model gets the same Stage 1 and 2 values and the same Stage 3 and 4 nodes, and answers every node. Its answers are then compared with the tree.</div>' +
-    '<div class="row" style="margin-bottom:10px"><button class="btn g" id="simBtn"' + (form.busy ? ' disabled' : '') + '>Simulate API output</button><span class="small muted">' + (rec ? 'recorded: ' + esc(rec.model) : 'no recorded output') + '</span></div>' +
+    '<div class="row" style="margin-bottom:10px"><button class="btn g" id="simBtn"' + (!rec || form.busy ? ' disabled' : '') + '>Simulate API output</button><span class="small muted">' + (rec ? 'recorded: ' + esc(rec.model) : 'Revised case. Recorded examples are available under Dilation and Normal.') + '</span></div>' +
     '<label class="field"><span>Provider</span><select id="prov"><option value="anthropic"' + (p === 'anthropic' ? ' selected' : '') + '>Anthropic</option><option value="openai"' + (p === 'openai' ? ' selected' : '') + '>OpenAI</option></select></label>' +
     '<label class="field"><span>Model</span><input type="text" id="model" value="' + esc(form.model[p]) + '" placeholder="' + (p === 'openai' ? 'model id your key can use' : 'claude-opus-5-5') + '" spellcheck="false"></label>' +
     '<label class="field"><span>Your API key</span><input type="password" id="key" value="' + esc(apiKey) + '" placeholder="' + (p === 'openai' ? 'sk-…' : 'sk-ant-…') + '" autocomplete="off" spellcheck="false"></label>' +
@@ -212,7 +212,7 @@ function resultLLM() {
   if (L) {
     const r = L.rec, o = r.output || {}, ag = L.agreement, keys = Object.keys(ag), nAgree = keys.filter(k => ag[k].agree).length, total = P2P.nodesOf(TREE, 3, 4).length;
     h += '<h3>' + (L.source === 'recorded' ? 'Recorded output' : 'Live output') + '</h3><div class="small muted">' + esc(r.served_model || r.model) + ' &middot; ' + esc(r.latency_s) + ' s &middot; ' + esc(r.input_tokens) + ' in / ' + esc(r.output_tokens) + ' out tokens</div>';
-    if (L.source === 'recorded' && (LOADED.custom || hasWhatIf() || SIM.tree_version !== TREE.version)) h += '<div class="warnbox">This output was recorded with the shipped tree and the recorded values. Your tree or values differ, so run it with your own key to see the model on them.</div>';
+    if (L.source === 'recorded' && (LOADED.custom || hasWhatIf() || r.tree_version !== TREE.version)) h += '<div class="warnbox">This recording uses an earlier tree or different inputs. Agreement below compares it with the current result.</div>';
     h += '<div class="agree' + (nAgree === total ? '' : ' diff') + '">Agrees with the tree on ' + nAgree + ' of ' + total + ' nodes' + (keys.length < total ? ' (' + (total - keys.length) + ' not answered)' : '') + '</div>';
     h += '<div class="sentence">' + esc(o.impression || '') + '</div>';
     if (o.note_for_reviewer) h += '<h3>Note for the reviewer</h3><div class="small" style="line-height:1.45">' + esc(o.note_for_reviewer) + '</div>';

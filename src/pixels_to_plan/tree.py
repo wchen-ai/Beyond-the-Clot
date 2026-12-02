@@ -250,9 +250,12 @@ def summarize(tree, values, results):
     history = []
     for n in nodes_of(tree, 2):
         if n["id"] in support:
-            x = values[n["id"]]["value"]
+            v = values[n["id"]]
+            x = v["value"]
             shown = str(int(x)) if n.get("unit") == "y" and isinstance(x, (int, float)) else fmt_number(x)
-            history.append((n.get("phrase") or n["label"].lower()).replace("{value}", shown))
+            description = (v.get("evidence") or {}).get("description") if not v.get("what_if") else None
+            phrase = (n.get("phrase") or n["label"].lower()).replace("{description}", description or n["label"].lower())
+            history.append(phrase.replace("{value}", shown))
 
     if abnormal:
         found = _join(abnormal)

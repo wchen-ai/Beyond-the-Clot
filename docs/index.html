@@ -4,7 +4,7 @@
   result of the pipeline: segmentation, four aortic diameters, EHR context and the suggested orders and referrals.
   The suggestion is computed here, in the browser, by assets/engine.js from the tree in data/tree.js.
   URL options: ?case=aneurysm|dilation|normal  &run=1 (start the read)  &done=1 (show the finished read)
-               &view=imaging|chart|dash  &sent=1 (after "Send to report")  &t=seconds (freeze the read at a time)
+               &view=imaging|report|chart|dash  &sent=1 (after "Send to report")  &t=seconds (freeze the read at a time)
 -->
 <html lang="en">
 <head>
@@ -89,11 +89,20 @@
   .legend { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: rgba(255,255,255,.85); pointer-events: none; }
   .legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
 
-  .sheet { background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.08); padding: 18px 22px; overflow: hidden; }
-  .gl { height: 9px; border-radius: 5px; background: #DCDCDC; margin-bottom: 10px; }
-  .gl.t { height: 15px; background: #C6C6C6; margin-bottom: 14px; } .gl.h { height: 11px; background: #BDBDBD; margin: 16px 0 12px; }
-  .imph { display: inline-block; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 2px 0 12px; padding-bottom: 5px; border-bottom: 3px solid var(--cyan); }
-  #insIn { font-size: 15px; line-height: 1.42; padding: 9px 12px; margin: 4px 0 14px; border-left: 4px solid var(--cyan); background: var(--blue-l); border-radius: 2px; }
+  .report-sheet { margin: 18px auto; width: min(100%, 760px); padding: clamp(18px, 4vw, 42px); border: 1px solid var(--line); border-top: 4px solid var(--cyan); border-radius: 4px; background: white; }
+  #reportTitle { color: var(--navy); margin: 0 0 8px; font-size: 26px; }
+  #reportContext { color: var(--muted); line-height: 1.5; }
+  .report-sheet h2 { margin: 24px 0 8px; font-size: 16px; }
+  #reportMeasures { margin: 12px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 20px; }
+  #reportMeasures div { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  #reportMeasures dt { color: var(--muted); font-size: 12px; } #reportMeasures dd { margin: 3px 0; font-weight: 700; }
+  #insIn { min-height: 4em; font-size: 16px; line-height: 1.55; padding: 12px 16px; border-left: 4px solid var(--cyan); background: var(--blue-l); }
+  #insIn.writing::after { content: "▏"; color: var(--blue); }
+  .report-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  #followupDialog { padding: 0; border: 0; border-radius: 5px; width: min(1120px, 96vw); max-height: 96dvh; color: var(--ink); }
+  #followupDialog::backdrop { background: rgba(0, 18, 46, .75); }
+  .player-head { padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #player iframe { display: block; width: 100%; height: min(72dvh, 62vw); border: 0; background: #00122e; }
   b.em { font-weight: 700; color: var(--navy); background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-position: 0 92%; background-size: 100% 42%; }
   .pending { color: var(--muted); font-style: italic; }
 
@@ -101,7 +110,7 @@
   #popup.off { transform: translateY(46px); opacity: 0; pointer-events: none; }
   .ph { background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; padding: 9px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--cyan); }
   .ph .ic { width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: var(--navy); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
-  .ph .x { margin-left: auto; opacity: .75; font-weight: 400; font-size: 15px; cursor: pointer; }
+  .ph .x { background: transparent; color: inherit; border: 0; margin-left: auto; opacity: .75; font-weight: 400; font-size: 15px; cursor: pointer; }
   .pb { padding: 12px 16px 13px; }
   .ptext { font-size: 14.5px; line-height: 1.42; }
   .plist { margin: 10px 0 0; padding: 0; list-style: none; }
@@ -121,6 +130,26 @@
   .bul { flex: 1; display: flex; flex-direction: column; gap: 6px; } .bul i { height: 5px; border-radius: 3px; background: #D6D6D6; display: block; }
   .pill { width: 178px; height: 28px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
   tr.used td { background: var(--gold-l); }
+  [hidden] { display: none !important; }
+  @media (max-width: 800px) {
+    body { min-width: 0; }
+    .appbar .ctx, .appbar .search, .appbar .right, .toolbar2, .banner, .foot { display: none; }
+    .pttabs { overflow: auto; height: 36px; }
+    .pttab { flex: none; }
+    .frame { grid-template-columns: minmax(0, 1fr); }
+    .acts { overflow-x: auto; padding: 4px 6px 0; gap: 2px; }
+    .act { flex: none; padding: 0 8px; font-size: 12px; } .act i { display: none; }
+    .view { padding: 0 10px 14px; }
+    .phead { display: block; height: auto; margin: 8px 0; }
+    .phead .sub { white-space: normal; }
+    .runbar { flex-wrap: wrap; padding: 8px 0 0; gap: 6px; }
+    .grid3 { grid-template-columns: minmax(0, 1fr); }
+    #v3d { height: 310px; }
+    #popup { position: fixed; inset: auto 8px 8px; width: auto; max-height: 65dvh; overflow: auto; }
+    .prow { flex-wrap: wrap; } .prow .src { flex-basis: 100%; } .btn { min-height: 34px; }
+    .drow { gap: 5px; padding: 6px 2px; height: auto; flex-wrap: wrap; } .dname { width: auto; }
+    .report-sheet { margin: 8px 0; } .report-tools .btn { white-space: normal; }
+  }
   .codechip { font-size: 10.5px; font-weight: 700; padding: 0 6px; border-radius: 3px; background: var(--blue-l); color: var(--blue); }
 </style>
 </head>
@@ -146,7 +175,7 @@
           <div><h2 class="h2" id="stTitle"></h2><div class="sub" id="stSub"></div></div>
           <div class="runbar">
             <span class="status" id="runMsg"></span>
-            <div class="seg" id="seg"><a data-v="images" class="on">Images</a><a data-v="report">Report</a></div>
+
             <button class="btn quiet" id="sugBtn" hidden>Suggestions</button>
             <button class="btn quiet" id="resetBtn">Reset</button>
             <button class="btn p" id="runBtn">&#9654; Read CT</button>
@@ -157,16 +186,6 @@
             <div class="viewer" id="ctPanel">
               <div id="ctWrap"><canvas id="ct"></canvas><div id="scan"></div><div id="ctLab"></div></div>
               <div class="ctl"><input type="range" id="slice" min="0" max="35" value="0"><label><input type="checkbox" id="mask"> Aorta mask</label></div>
-            </div>
-            <div class="sheet" id="rep" hidden>
-              <div class="gl t" style="width:48%"></div><div class="gl" style="width:72%"></div><div class="gl" style="width:55%"></div>
-              <div class="gl h" style="width:24%"></div>
-              <div class="gl" style="width:97%"></div><div class="gl" style="width:91%"></div><div class="gl" style="width:88%"></div><div class="gl" style="width:60%"></div>
-              <div style="height:14px"></div>
-              <div class="imph">Impression</div>
-              <div class="gl" style="width:95%"></div><div class="gl" style="width:68%"></div>
-              <div id="insIn"></div>
-              <div class="gl" style="width:90%"></div><div class="gl" style="width:47%"></div>
             </div>
           </div>
           <div id="meas"></div>
@@ -180,7 +199,7 @@
           </div>
         </div>
         <div id="popup" class="off">
-          <div class="ph"><span class="ic">!</span><span>Incidental Finding Suggestions</span><span class="x" id="popX" title="Close">&#10005;</span></div>
+          <div class="ph"><span class="ic">!</span><span>Incidental Finding Suggestions</span><button class="x" id="popX" aria-label="Close suggestions">&#10005;</button></div>
           <div class="pb">
             <div class="ptext" id="popText"></div>
             <ul class="plist" id="popList"></ul>
@@ -189,6 +208,21 @@
         </div>
       </div>
 
+      <section class="view" id="vReport" hidden aria-labelledby="reportTitle">
+        <article class="report-sheet">
+          <h1 id="reportTitle" tabindex="-1">Radiology report</h1>
+          <div id="reportContext"></div>
+          <div id="reportFindings"><h2>Aortic measurements</h2><dl id="reportMeasures"></dl></div>
+          <h2>Impression <span class="muted small">· Draft for review</span></h2>
+          <div id="insIn"></div>
+          <div class="report-tools">
+            <button class="btn p" id="followupBtn" hidden>Simulate follow-up</button>
+            <button class="btn" id="reviewBtn">Review suggestions</button>
+            <a class="btn" id="reportWhy">See the reasoning</a>
+            <button class="btn quiet" id="imagesBtn">Back to images</button>
+          </div>
+        </article>
+      </section>
       <div class="view" id="vChart" hidden></div>
       <div class="view" id="vDash" hidden></div>
     </div>
@@ -196,6 +230,10 @@
 </div>
 <div class="foot">Each of three de-identified INSPECT scans is shown as 36 downsampled slices with aortic segmentation. All names, record numbers, dates and EHR histories are fictional. Simulated EHR. Independent of hospitals and EHR vendors.</div>
 
+<dialog id="followupDialog" aria-labelledby="followupTitle">
+  <div class="player-head"><strong id="followupTitle">Follow-up simulation · Aneurysm case</strong><button class="btn" id="closePlayer">Back to report</button></div>
+  <div id="player"></div>
+</dialog>
 <script src="data/tree.js"></script>
 <script src="data/cases.js"></script>
 <script src="assets/engine.js"></script>
@@ -204,6 +242,7 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const qs = new URLSearchParams(location.search);
 const CASES = window.P2P_CASES.cases;
 const LOADED = P2P.loadTree(), TREE = LOADED.tree;
@@ -229,10 +268,16 @@ CASES.forEach(cs => {
   const r = P2P.run(TREE, cs, null);
   const worst = REG.map(g => ({ g: g, m: cs.measurements[g.key] })).filter(x => x.m && x.m.class !== 'normal')
     .sort((a, b) => (b.m.class === 'aneurysm') - (a.m.class === 'aneurysm') || b.m.diameter_mm - a.m.diameter_mm)[0] || null;
-  S[cs.id] = { cs: cs, r: r, worst: worst, phase: 'idle', t: 0, t0: 0, sent: false, typed: 0, view: 'images', popup: false, idx: 0, mask: false,
+  S[cs.id] = { cs: cs, r: r, worst: worst, phase: 'idle', t: 0, t0: 0, sent: false, reportStarted: null, popup: false, idx: 0, mask: false,
                img: null, ovl: null, mesh: null, az: 50, drag: 0 };
 });
-let cur = S[qs.get('case')] ? qs.get('case') : CASES[0].id, tab = { chart: 'chart', dash: 'dash' }[qs.get('view')] || 'imaging';
+const views = { imaging: 'vImaging', report: 'vReport', chart: 'vChart', dash: 'vDash' };
+function initialTab(params) {
+  const view = params.get('view');
+  if (Object.hasOwn(views, view)) return view;
+  return params.get('done') === '1' && params.get('sent') === '1' ? 'report' : 'imaging';
+}
+let cur = S[qs.get('case')] ? qs.get('case') : CASES[0].id, tab = initialTab(qs);
 const st = () => S[cur];
 
 /* ---------- patient tabs, banner, activity tabs ---------- */
@@ -240,9 +285,9 @@ function flagOf(s) { return s.phase !== 'done' ? '' : s.r.summary.findings.lengt
 function renderPtTabs() {
   $('pttabs').innerHTML = '';
   CASES.forEach(cs => {
-    const d = document.createElement('div'); d.className = 'pttab' + (cs.id === cur ? ' on' : '');
-    d.innerHTML = '<i class="' + flagOf(S[cs.id]) + '"></i>' + esc(cs.patient.tab) + ' <b>&#10005;</b>';
-    d.addEventListener('click', () => select(cs.id)); $('pttabs').appendChild(d);
+    const d = document.createElement('button'); d.className = 'pttab' + (cs.id === cur ? ' on' : '');
+    d.innerHTML = '<i class="' + flagOf(S[cs.id]) + '"></i>' + esc(cs.patient.tab);
+    d.addEventListener('click', () => { select(cs.id); updateURL('pushState'); }); $('pttabs').appendChild(d);
   });
 }
 function keyOf(e) { return e.time + '|' + e.code; }
@@ -251,6 +296,7 @@ function renderBanner() {
   const before = ev.filter(e => e.time < ct);
   const fact = (e, label, when) => '<span class="fact" data-k="' + esc(keyOf(e)) + '"><b>' + esc(label) + '</b> <small>' + when + '</small></span>';
   const dx = before.filter(e => e.code.indexOf('ICD10CM/') === 0).map(e => fact(e, e.description, e.time.slice(0, 4))).join('');
+  const echo = before.filter(e => e.code.startsWith('ECHO_REPORT/')).map(e => fact(e, e.description, fmtDate(e.time))).join('');
   const px = before.filter(e => e.code.indexOf('CPT4/') === 0).map(e => fact(e, e.description, e.time.slice(0, 10) === day ? 'today ' + e.time.slice(11, 16) : fmtDate(e.time))).join('');
   const rx = before.filter(e => e.code.indexOf('RXNORM/') === 0).map(e => fact(e, e.description, e.time.slice(0, 4))).join('');
   const last = code => before.filter(e => e.code === code).pop();
@@ -264,6 +310,7 @@ function renderBanner() {
     '<div class="ptmrn">MRN ' + esc(p.mrn) + '</div>' +
     '<div class="rule"></div><div class="lbl">CHIEF COMPLAINT</div><div style="font-size:12.5px">' + esc(p.chief_complaint) + '</div>' +
     '<div class="rule"></div><div class="lbl">HISTORY</div>' + (dx || '<span class="muted small">No coded diagnosis</span>') +
+    (echo ? '<div class="rule"></div><div class="lbl">PRIOR ECHOCARDIOGRAM</div>' + echo : '') +
     (px ? '<div class="rule"></div><div class="lbl">TESTS</div>' + px : '') +
     (rx ? '<div class="rule"></div><div class="lbl">MEDICATIONS</div>' + rx : '') +
     '<div class="rule"></div><div class="lbl">VITALS</div>' + vit +
@@ -272,13 +319,64 @@ function renderBanner() {
 }
 function renderActs() {
   const n = $('acts'); n.innerHTML = '';
-  [['chart', 'Chart Review'], ['imaging', 'Imaging'], ['dash', 'Incidental Dashboard']].forEach(d => {
-    const a = document.createElement('div'); a.className = 'act' + (d[0] === tab ? ' on' : ''); a.innerHTML = '<i></i>' + d[1];
+  [['chart', 'Chart Review'], ['imaging', 'Imaging'], ['report', 'Report'], ['dash', 'Incidental Dashboard']].forEach(d => {
+    const a = document.createElement('button'); a.className = 'act' + (d[0] === tab ? ' on' : ''); a.innerHTML = '<i></i>' + d[1];
     a.addEventListener('click', () => setTab(d[0])); n.appendChild(a);
   });
   const l = document.createElement('a'); l.className = 'act link'; l.href = 'pipeline.html?case=' + cur; l.innerHTML = '<i></i>How it works: Stage 1 to 4 &rarr;'; n.appendChild(l);
 }
-function setTab(t) { tab = t; $('vImaging').hidden = t !== 'imaging'; $('vChart').hidden = t !== 'chart'; $('vDash').hidden = t !== 'dash'; renderActs(); if (t === 'chart') renderChart(); if (t === 'dash') renderDash(); }
+function updateURL(method) {
+  const url = new URL(location.href);
+  for (const key of ['run', 't', 'done', 'sent']) url.searchParams.delete(key);
+  url.searchParams.set('case', cur);
+  url.searchParams.set('view', tab);
+  if (st().phase === 'done') url.searchParams.set('done', '1');
+  if (st().sent) url.searchParams.set('sent', '1');
+  if (url.href !== location.href) history[method](null, '', url);
+}
+function setTab(t, navigate = true) {
+  tab = t;
+  for (const [key, id] of Object.entries(views)) $(id).hidden = key !== t;
+  renderActs();
+  if (t === 'chart') renderChart();
+  if (t === 'dash') renderDash();
+  if (t === 'report') {
+    renderReport();
+    $('vReport').scrollTop = 0;
+    $('reportTitle').focus({ preventScroll: true });
+  }
+  if (navigate) updateURL('pushState');
+}
+
+/* ---------- radiology report ---------- */
+function renderReport() {
+  const s = st(), cs = s.cs, done = s.phase === 'done';
+  $('reportContext').textContent = cs.patient.name + ' · ' + cs.study.description + ' · ' + fmtDT(cs.study.datetime);
+  $('reportFindings').hidden = !done;
+  $('reportMeasures').innerHTML = done ? REG.map(g =>
+    '<div><dt>' + esc(g.name) + '</dt><dd>' + cs.measurements[g.key].diameter_mm.toFixed(1) + ' mm</dd></div>'
+  ).join('') : '';
+  $('reportWhy').href = 'pipeline.html?case=' + cur;
+  $('reviewBtn').hidden = !done || s.sent;
+  $('followupBtn').textContent = cur === 'aneurysm' ? 'Simulate follow-up' : 'Simulate follow-up · aneurysm example';
+  lastN = -2;
+  paintImpression(s, performance.now());
+}
+function paintImpression(s, now) {
+  const total = s.r.summary.sentence.join(' ').length;
+  let n = s.sent ? total : -1;
+  if (s.sent && s.reportStarted !== null && !reducedMotion.matches) {
+    n = Math.floor(total * clamp01((now - s.reportStarted) / 2400));
+  }
+  if (n === lastN) return;
+  lastN = n;
+  $('followupBtn').hidden = !s.sent || n < total;
+  $('insIn').classList.toggle('writing', s.sent && n < total);
+  $('insIn').setAttribute('aria-busy', String(s.sent && n < total));
+  if (s.sent) $('insIn').innerHTML = sentenceHTML(s, n);
+  else $('insIn').textContent = s.phase !== 'done' ? 'Read the CT to generate the impression.'
+    : s.r.summary.findings.length ? 'Review the suggestions and send the impression to this report.' : s.r.summary.sentence.join(' ');
+}
 
 /* ---------- chart review: the EHR export ---------- */
 function usedKeys(s) { const u = {}; Object.keys(s.r.values).forEach(id => { const e = s.r.values[id].evidence; if (e) u[keyOf(e)] = id; }); return u; }
@@ -370,7 +468,7 @@ function attachDrag(cv) {
 }
 
 /* ---------- drawing: everything on screen is a function of the read time t ---------- */
-let ctKey = '', lastN = -1;
+let ctKey = '', lastN = -2;
 function sizeCanvas(c) {
   const r = c.getBoundingClientRect(), k = Math.min(2.5, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width * k)), H = Math.max(2, Math.round(r.height * k));
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; return true; }
@@ -434,8 +532,9 @@ function sentenceHTML(s, n) {
 }
 function paint(now) {
   now = now || performance.now();
-  const s = st(), running = s.phase === 'running', done = s.phase === 'done';
-  if (running && !frozen) { s.t = (now - s.t0) / 1000; if (s.t >= K.end) finish(s); }
+  const s = st();
+  if (s.phase === 'running' && !frozen) { s.t = (now - s.t0) / 1000; if (s.t >= K.end) finish(s); }
+  const running = s.phase === 'running', done = s.phase === 'done';
   const t = done ? K.end : running ? s.t : 0;
 
   // measurement rows
@@ -448,10 +547,8 @@ function paint(now) {
     const pu = r.bad && running ? bump(t, r.t + 0.6, r.t + 1.5) : 0; r.el.style.boxShadow = pu > 0.01 ? '0 0 0 ' + (8 * pu) + 'px rgba(254,80,0,' + (0.3 * pu) + ')' : 'none';
   });
 
-  // views
-  $('ctPanel').hidden = s.view !== 'images'; $('rep').hidden = s.view !== 'report';
-  $('seg').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.v === s.view));
-  if (tab === 'imaging') { if (s.view === 'images') drawCT(s, t); draw3D(s, t, now); }
+  if (tab === 'imaging') { drawCT(s, t); draw3D(s, t, now); }
+  if (tab === 'report') paintImpression(s, now);
 
   // EHR context in the sidebar
   const ehrOn = s.r.summary.findings.length > 0 && (done || (running && t >= K.ehr[0]));   // history matters only when there is a finding
@@ -467,14 +564,10 @@ function paint(now) {
   $('runMsg').innerHTML = (running ? '<span class="spin"></span>' : '') + msg;
   $('runBtn').disabled = running; $('runBtn').innerHTML = done ? '&#8635; Read again' : '&#9654; Read CT';
   $('sugBtn').hidden = !(done && !s.popup);
-  $('popup').classList.toggle('off', !(s.popup && (done || t >= K.pop)));
-  $('sendBtn').textContent = s.sent ? '✓ Sent to report' : 'Send to report'; $('sendBtn').classList.toggle('g', s.sent); $('sendBtn').classList.toggle('p', !s.sent);
-
-  // report
-  const total = s.r.summary.sentence[0].length + 1 + s.r.summary.sentence[1].length;
-  if (s.sent && s.typed < total) s.typed = Math.min(total, s.typed + 4);
-  const n = s.sent ? s.typed : -1;
-  if (n !== lastN) { $('insIn').innerHTML = s.sent ? sentenceHTML(s, n) : '<span class="pending">' + (done ? 'Nothing sent to the report yet.' : 'The CT has not been read yet.') + '</span>'; lastN = n; }
+  const showSuggestions = s.popup && (done || t >= K.pop);
+  $('popup').classList.toggle('off', !showSuggestions);
+  $('popup').inert = !showSuggestions;
+  $('sendBtn').textContent = s.sent ? 'Open report' : 'Send to report'; $('sendBtn').classList.toggle('g', s.sent); $('sendBtn').classList.toggle('p', !s.sent);
 
   // sidebar alert
   const al = $('alert'), nF = s.r.summary.findings.length;
@@ -486,26 +579,55 @@ function finish(s) {
   s.phase = 'done'; s.t = K.end; s.mask = true; s.popup = true;
   const k = s.cs.ct ? s.cs.ct.key : {}; s.idx = (k[s.worst ? s.worst.g.key : 'ascending'] || { slice: 0 }).slice;
   $('slice').value = s.idx; $('mask').checked = true; ctKey = ''; renderPtTabs();
+  if (tab === 'chart') renderChart();
+  if (tab === 'dash') renderDash();
+  if (tab === 'report') renderReport();
 }
-function start() { const s = st(); s.phase = 'running'; s.t0 = performance.now(); s.t = 0; s.sent = false; s.typed = 0; s.popup = true; s.view = 'images'; lastN = -1; renderPtTabs(); }
-function reset() { const s = st(); s.phase = 'idle'; s.t = 0; s.sent = false; s.typed = 0; s.popup = false; s.mask = false; s.idx = 0; s.view = 'images'; $('slice').value = 0; $('mask').checked = false; ctKey = ''; lastN = -1; renderPtTabs(); }
-function select(id) { cur = id; const s = st(); renderPtTabs(); renderBanner(); renderActs(); buildImaging(); $('slice').value = s.idx; $('mask').checked = s.mask; if (tab === 'chart') renderChart(); if (tab === 'dash') renderDash(); }
+function start() { const s = st(); frozen = false; s.phase = 'running'; s.t0 = performance.now(); s.t = 0; s.sent = false; s.reportStarted = null; s.popup = true; lastN = -1; renderPtTabs(); }
+function reset() { const s = st(); s.phase = 'idle'; s.t = 0; s.sent = false; s.reportStarted = null; s.popup = false; s.mask = false; s.idx = 0; $('slice').value = 0; $('mask').checked = false; ctKey = ''; lastN = -2; renderPtTabs(); updateURL('replaceState'); }
+function select(id) { cur = id; const s = st(); renderPtTabs(); renderBanner(); renderActs(); buildImaging(); $('slice').value = s.idx; $('mask').checked = s.mask; if (tab === 'chart') renderChart(); if (tab === 'dash') renderDash(); if (tab === 'report') renderReport(); }
 
 /* ---------- wiring ---------- */
 $('runBtn').addEventListener('click', start);
 $('resetBtn').addEventListener('click', reset);
 $('sugBtn').addEventListener('click', () => { st().popup = true; });
 $('popX').addEventListener('click', () => { st().popup = false; });
-$('sendBtn').addEventListener('click', () => { const s = st(); if (!s.sent) { s.sent = true; s.typed = 0; s.view = 'report'; } });
-$('seg').querySelectorAll('a').forEach(a => a.addEventListener('click', () => { st().view = a.dataset.v; ctKey = ''; }));
+$('sendBtn').addEventListener('click', () => {
+  const s = st();
+  if (s.phase === 'running') finish(s);
+  if (!s.sent) { s.sent = true; s.reportStarted = performance.now(); }
+  s.popup = false;
+  setTab('report');
+});
+$('imagesBtn').addEventListener('click', () => setTab('imaging'));
+$('reviewBtn').addEventListener('click', () => { st().popup = true; setTab('imaging'); });
+$('followupBtn').addEventListener('click', () => {
+  const frame = document.createElement('iframe');
+  frame.title = 'Simulated follow-up for the aneurysm case';
+  frame.src = 'followup.html?t=24';
+  $('player').replaceChildren(frame);
+  $('followupDialog').showModal();
+});
+$('closePlayer').addEventListener('click', () => $('followupDialog').close());
+$('followupDialog').addEventListener('close', () => $('player').replaceChildren());
+window.addEventListener('popstate', () => {
+  const params = new URLSearchParams(location.search);
+  if ($('followupDialog').open) $('followupDialog').close();
+  select(S[params.get('case')] ? params.get('case') : CASES[0].id);
+  setTab(initialTab(params), false);
+});
 $('slice').addEventListener('input', () => { const s = st(); if (s.phase !== 'running') { s.idx = +$('slice').value; } });
 $('mask').addEventListener('change', () => { const s = st(); if (s.phase !== 'running') { s.mask = $('mask').checked; } });
 window.addEventListener('resize', () => { ctKey = ''; });
 
 let frozen = false;
-select(cur); setTab(tab);
-if (qs.get('done') === '1') { finish(st()); if (qs.get('sent') === '1') { st().sent = true; st().typed = 1e6; st().view = 'report'; } if (tab !== 'imaging') setTab(tab); }
+select(cur);
+if (qs.get('done') === '1') {
+  finish(st());
+  if (qs.get('sent') === '1') { st().sent = true; st().popup = false; }
+}
 else if (qs.get('run') === '1' || qs.get('t')) { start(); if (qs.get('t')) { frozen = true; st().t = parseFloat(qs.get('t')) || 0; } }
+setTab(tab, false);
 (function loop(now) { paint(now); requestAnimationFrame(loop); })(performance.now());
 })();
 </script>

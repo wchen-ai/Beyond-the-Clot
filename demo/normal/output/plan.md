@@ -4,7 +4,7 @@
 
 - Patient: Maren Lindqvist, Female, age 32.5 (fictitious scenario)
 - Study: CT Angiogram Chest, PE Protocol, 2018-08-20T17:58
-- Tree: Incidental thoracic aortic finding: demo tree (demo-1.0)
+- Tree: Incidental thoracic aortic finding: demo tree (demo-1.1)
 - EHR: 10 of 11 rows are before the CT
 
 ## Summary
@@ -45,6 +45,7 @@ None.
 | Marfan or Ehlers-Danlos syndrome | not found |
 | Aortic aneurysm already diagnosed | not found |
 | Echocardiogram in the last 12 months | not found |
+| Prior echocardiogram documents a bicuspid aortic valve | not found |
 | Aortic CTA or MRA in the last 12 months | not found |
 | 12-lead ECG in the last 12 months | yes (2018-08-20, CPT4/93000) |
 | Cardiology visit in the last 12 months | not found |
@@ -63,3 +64,4 @@ None.
 | Bicuspid valve with a dilated aorta? | no | ALL of: ✗ Bicuspid aortic valve: not found; ✗ Root or ascending aorta dilated (≥ 40 mm): no |
 | Blood pressure above target (SBP ≥ 130)? | no | ALL of: ✗ Any thoracic aortic dilation: no; ✗ Systolic blood pressure 118 mmHg (needs >= 130) |
 | Specialist aortic follow-up needed? | no | ANY of: ✗ Root or ascending aneurysm (≥ 45 mm): no; ✗ Risk factor for heritable aortic disease: no; ✗ Bicuspid valve with a dilated aorta: no; ✗ Blood pressure above target (SBP ≥ 130): no |
+| Use the specialist-referral pathway in this demo? | no | ALL of: ✗ Aneurysm before age 60: no; ✗ Prior echocardiogram documents a bicuspid aortic valve: not found |

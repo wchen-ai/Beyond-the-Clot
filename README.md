@@ -11,7 +11,7 @@ From a chest CT to a follow-up plan for an incidental thoracic aortic finding, i
 
 The output is a **draft for clinician review**. Nothing is ordered.
 
-This is the RSNA hackathon version: a small, readable tree (4 + 11 + 10 + 6 nodes) and three scenario cases
+This is the RSNA hackathon version: a small, readable tree (4 + 12 + 11 + 6 nodes) and three scenario cases
 (normal, dilation, aneurysm). It is a demonstration, not a clinical product.
 
 ## Live demo
@@ -20,13 +20,13 @@ This is the RSNA hackathon version: a small, readable tree (4 + 11 + 10 + 6 node
 
 | Page | What it shows |
 |---|---|
-| [Chart demo](docs/index.html) | An EHR-style chart. Pick a patient, press **Read CT**: the aorta is segmented, the four diameters appear, the record is checked, and a suggestion pops up that can be sent to the report impression. |
+| [Chart demo](docs/index.html) | An EHR-style chart. Pick a patient, press **Read CT**: the aorta is segmented, the four diameters appear, the record is checked, and a suggestion pops up that can be sent to the report impression. **Send to report** opens the case report and animates the draft. **Simulate follow-up** plays the aneurysm case from specialist referral through completed follow-up. |
 | [Stage 1 to 4](docs/pipeline.html) | The same case as a tree: every node, its value, and the conditions that link the nodes. Click a node for its source, rule and guideline. Change any Stage 1 or 2 value (what-if) and the plan changes at once. Switch between **tree-based** and **LLM-based** reasoning. |
 | [Tree editor](docs/editor.html) | Add, change or remove nodes in any stage and edit the conditions between them, or start from an empty tree. The edited tree is saved in the browser and runs in the Stage 1 to 4 page. Export gives the same JSON the Python code reads. |
 
 LLM-based reasoning has two buttons:
 
-- **Simulate API output** shows the output we recorded for the case (Claude Opus 5.5, `demo/<case>/output/llm_plan.json`).
+- **Simulate API output** shows a recorded model response for the dilation and normal cases (Claude Opus 5.5, `demo/<case>/output/llm_plan.json`).
 - **Run with my API key** calls Anthropic or OpenAI straight from your browser. The key stays in the page's memory,
   is sent only to the provider, and is gone when you reload.
 
@@ -44,13 +44,12 @@ p2p demo --skip-measure          # reuse the stored measurements: plans only (in
 
 Each case gets `output/plan.json` and `output/plan.md`. For the aneurysm case the summary reads:
 
-> Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve. Consider
-> echocardiogram, ECG-gated CTA of the thoracic aorta, follow-up aortic imaging in 6 to 12 months, cardiology referral
-> and genetics referral.
+> Aortic root aneurysm (45.8 mm). Relevant history: age 38, systolic BP 165 mmHg, bicuspid aortic valve on prior echocardiogram.
+> Consider cardiology referral and genetics referral.
 
 | Case | Measured (root / ascending / arch / descending, mm) | Suggested |
 |---|---|---|
-| `aneurysm` | 45.8 / 32.4 / 29.8 / 28.5 | echocardiogram, ECG-gated CTA, follow-up imaging, cardiology, genetics |
+| `aneurysm` | 45.8 / 32.4 / 29.8 / 28.5 | cardiology and medical genetics referrals |
 | `dilation` | 40.8 / 43.4 / 34.0 / 31.9 | echocardiogram, ECG, follow-up imaging, cardiology |
 | `normal` | 23.8 / 22.6 / 19.3 / 16.2 | nothing |
 
@@ -97,7 +96,8 @@ checked against each other. To change what the pipeline does, edit the tree.
 
 { "id": "S4.order_tte", "stage": 4, "label": "Order transthoracic echocardiogram", "type": "action", "kind": "order",
   "rule": { "mode": "all", "conditions": [ { "node": "S3.root_asc_dilated", "op": "yes" },
-                                           { "node": "S2.prior_tte", "op": "no" } ] },
+                                           { "node": "S2.prior_tte", "op": "no" },
+                                           { "node": "S3.specialist_handoff", "op": "no" } ] },
   "guideline": [ { "section": "6.4.3.1", "cor": "1", "loe": "C-LD", "text": "In patients with a dilated thoracic aorta, a TTE is recommended ..." } ] }
 ```
 

@@ -178,7 +178,7 @@ function form() {
         '<div class="grow2" style="margin-top:10px"><label class="field"><span>Look back (days)</span><input type="number" id="fLook" min="0" step="1" value="' + esc(src.lookback_days === null || src.lookback_days === undefined ? '' : src.lookback_days) + '" placeholder="any time"></label>' +
         '<label class="field"><span>Unit</span><input type="text" id="fUnit" value="' + esc(n.unit || '') + '"></label></div>';
     }
-    h += '<label class="field"><span>Words for the report sentence</span><input type="text" id="fPhrase" value="' + esc(n.phrase || '') + '" placeholder="' + esc(n.label.toLowerCase()) + '"><div class="hint">Optional. {value} is replaced by the number.</div></label>';
+    h += '<label class="field"><span>Words for the report sentence</span><input type="text" id="fPhrase" value="' + esc(n.phrase || '') + '" placeholder="' + esc(n.label.toLowerCase()) + '"><div class="hint">Use {value} for the number or {description} for the source finding.</div></label>';
   } else {
     if (n.stage === 4) h += '<div class="grow2"><label class="field"><span>Kind</span><select id="fAKind"><option value="order"' + (n.kind !== 'referral' ? ' selected' : '') + '>Order</option><option value="referral"' + (n.kind === 'referral' ? ' selected' : '') + '>Referral</option></select></label>' +
       '<label class="field"><span>Short name (report sentence)</span><input type="text" id="fShort" value="' + esc(n.short || '') + '"></label></div>';

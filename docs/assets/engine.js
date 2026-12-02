@@ -191,7 +191,9 @@
     nodesOf(tree, 2, 2).forEach(function (n) {
       if (!support[n.id]) return;
       var x = values[n.id].value, shown = (n.unit === 'y' && typeof x === 'number') ? String(Math.trunc(x)) : fmtNumber(x);
-      history.push((n.phrase || n.label.toLowerCase()).replace('{value}', shown));
+      var fact = values[n.id], description = !fact.what_if && fact.evidence && fact.evidence.description;
+      var phrase = (n.phrase || n.label.toLowerCase()).replace('{description}', function () { return description || n.label.toLowerCase(); });
+      history.push(phrase.replace('{value}', shown));
     });
     var names = actions.map(function (a) { return ids[a].short || ids[a].label; }), plain, emph;
     if (abnormal.length) {

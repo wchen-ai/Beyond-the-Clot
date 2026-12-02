@@ -4,7 +4,7 @@
 
 - Patient: Daniel R. Okafor, Male, age 46.4 (fictitious scenario)
 - Study: CT Angiogram Chest, PE Protocol, 2018-06-14T16:37
-- Tree: Incidental thoracic aortic finding: demo tree (demo-1.0)
+- Tree: Incidental thoracic aortic finding: demo tree (demo-1.1)
 - EHR: 12 of 13 rows are before the CT
 
 ## Summary
@@ -17,6 +17,7 @@ Aortic root dilation (40.8 mm) and ascending aorta dilation (43.4 mm). Relevant 
 
 - Because: Root or ascending aorta dilated (≥ 40 mm): yes
 - Because: Echocardiogram in the last 12 months: not found
+- Because: Use the specialist-referral pathway in this demo: no
 - Guideline §6.4.3.1, COR 1, LOE C-LD: "In patients with a dilated thoracic aorta, a TTE is recommended at the time of diagnosis to assess aortic valve anatomy, aortic valve function, and thoracic aortic diameters."
 
 ### Order 12-lead ECG (order)
@@ -29,6 +30,7 @@ Aortic root dilation (40.8 mm) and ascending aorta dilation (43.4 mm). Relevant 
 ### Order follow-up aortic imaging in 6 to 12 months (order)
 
 - Because: Is the finding new: yes
+- Because: Use the specialist-referral pathway in this demo: no
 - Guideline §6.4.3.1, COR 2a, LOE C-LD: "In patients with a dilated thoracic aorta, follow-up imaging (with TTE, CT, or MRI, as appropriate based on individual anatomy) in 6 to 12 months is reasonable to determine the rate of aortic enlargement; if stable, surveillance imaging every 6 to 24 months (depending on aortic diameter) is reasonable."
 
 ### Refer to cardiology (aortic clinic) (referral)
@@ -65,6 +67,7 @@ Aortic root dilation (40.8 mm) and ascending aorta dilation (43.4 mm). Relevant 
 | Marfan or Ehlers-Danlos syndrome | not found |
 | Aortic aneurysm already diagnosed | not found |
 | Echocardiogram in the last 12 months | not found |
+| Prior echocardiogram documents a bicuspid aortic valve | not found |
 | Aortic CTA or MRA in the last 12 months | not found |
 | 12-lead ECG in the last 12 months | not found |
 | Cardiology visit in the last 12 months | not found |
@@ -83,3 +86,4 @@ Aortic root dilation (40.8 mm) and ascending aorta dilation (43.4 mm). Relevant 
 | Bicuspid valve with a dilated aorta? | no | ALL of: ✗ Bicuspid aortic valve: not found; ✓ Root or ascending aorta dilated (≥ 40 mm): yes |
 | Blood pressure above target (SBP ≥ 130)? | yes | ALL of: ✓ Any thoracic aortic dilation: yes; ✓ Systolic blood pressure 155 mmHg (needs >= 130) |
 | Specialist aortic follow-up needed? | yes | ANY of: ✗ Root or ascending aneurysm (≥ 45 mm): no; ✗ Risk factor for heritable aortic disease: no; ✗ Bicuspid valve with a dilated aorta: no; ✓ Blood pressure above target (SBP ≥ 130): yes |
+| Use the specialist-referral pathway in this demo? | no | ALL of: ✗ Aneurysm before age 60: no; ✗ Prior echocardiogram documents a bicuspid aortic valve: not found |
