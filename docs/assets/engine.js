@@ -1,4 +1,4 @@
-/* Pixels to Plan: the tree reader, in the browser.
+/* Beyond the Clot: the tree reader, in the browser.
  *
  * This file is the JavaScript twin of src/pixels_to_plan/tree.py and llm.py. It holds no clinical content:
  * every node and rule comes from the tree (data/tree.js).

@@ -1,4 +1,4 @@
-# Pixels to Plan
+# Beyond the Clot
 
 From a chest CT to a follow-up plan for an incidental thoracic aortic finding, in four stages:
 
@@ -16,7 +16,9 @@ This is the RSNA hackathon version: a small, readable tree (4 + 12 + 8 + 11 node
 
 ## Live demo
 
-**https://wchen-ai.github.io/Pixels-to-Plan/** (the `docs/` folder, served by GitHub Pages)
+[Start the live demo with Patient A](https://wchen-ai.github.io/Beyond-the-Clot/submission/). After the scan, choose **Send to report**, then **Simulate follow-up**. Select Patient B to see the normal result.
+
+[Walkthrough slides (PDF)](https://wchen-ai.github.io/Beyond-the-Clot/submission/walkthrough.pdf) · [Project picture (JPEG)](https://wchen-ai.github.io/Beyond-the-Clot/submission/project-picture.jpg)
 
 | Page | What it shows |
 |---|---|
