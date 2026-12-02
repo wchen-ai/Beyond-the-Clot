@@ -4,9 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beyond the Clot | Live demo</title>
-  <meta http-equiv="refresh" content="0; url=../?case=aneurysm&amp;run=1">
+  <meta name="description" content="Explore a simulated Epic workflow for an incidental aortic aneurysm and a normal CT pulmonary angiogram.">
+  <link rel="stylesheet" href="../assets/introduction.css">
 </head>
 <body>
-  <p><a href="../?case=aneurysm&amp;run=1">Open the Beyond the Clot demo with Patient A</a></p>
+  <main>
+    <header>
+      <h1>Beyond the Clot</h1>
+      <p class="subtitle">A pipeline to detect incidental aortic dilation and personalized follow-up</p>
+    </header>
+    <div class="overview">
+      <div class="illustration">
+        <img src="project-picture.jpg" width="1672" height="941" alt="A caliper measures a dilated aorta. Chart notes, prior imaging and demographics inform the radiology impression and follow-up plan.">
+      </div>
+      <section aria-labelledby="guide-title">
+        <h2 id="guide-title">How to explore the demo</h2>
+        <ol>
+          <li>
+            <h3>Enter the simulated Epic workflow</h3>
+            <p>Follow a radiologist reading a CT pulmonary angiogram. The pipeline measures the aorta and checks the patient’s chart.</p>
+          </li>
+          <li>
+            <h3>Compare two cases</h3>
+            <p>Patient A’s pop-up flags an aortic root aneurysm. Select Patient B to see a normal aorta and a green <strong>No flag</strong> result.</p>
+          </li>
+          <li>
+            <h3>Review the report and its reasoning</h3>
+            <p>Choose <strong>Send to report</strong> to write the impression. In Patient A’s report, choose <strong>Simulate follow-up</strong> to track referrals and CT, or <strong>See the reasoning</strong> to explore the knowledge graph behind the plan.</p>
+          </li>
+        </ol>
+        <div class="actions">
+          <a class="launch" href="../chart.html?case=aneurysm&amp;run=1">
+            Start live demo
+            <span class="play" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
 </body>
 </html>

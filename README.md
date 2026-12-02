@@ -16,13 +16,13 @@ This is the RSNA hackathon version: a small, readable tree (4 + 12 + 8 + 11 node
 
 ## Live demo
 
-[Start the live demo with Patient A](https://wchen-ai.github.io/Beyond-the-Clot/submission/). After the scan, choose **Send to report**, then **Simulate follow-up**. Select Patient B to see the normal result.
+[Open the live demo](https://wchen-ai.github.io/Beyond-the-Clot/submission/). Choose **Start live demo** to open Patient A. After the scan, choose **Send to report**, then **Simulate follow-up**. Select a milestone in the **Follow-up** tab to see the referrals and six-month CT progress. Select Patient B to see the normal result.
 
 [Video or slides](https://github.com/wchen-ai/Beyond-the-Clot/tree/main/docs/submission/video-or-slides) · [Project picture (JPEG)](https://wchen-ai.github.io/Beyond-the-Clot/submission/project-picture.jpg) · [Screenshots](https://github.com/wchen-ai/Beyond-the-Clot/tree/main/docs/submission/screenshots)
 
 | Page | What it shows |
 |---|---|
-| [Chart demo](docs/index.html) | An EHR-style chart. Pick a patient, press **Read CT**: the aorta is segmented, the four diameters appear, the record is checked, and a suggestion pops up that can be sent to the report impression. **Send to report** opens the case report and animates the draft. **Simulate follow-up** plays the aneurysm case from specialist referral through completed follow-up. |
+| [Chart demo](docs/chart.html) | An EHR-style chart shows aortic segmentation, four diameters and relevant chart evidence. **Send to report** opens the report and writes the draft. **Simulate follow-up** opens the chart’s **Follow-up** tab, where the reviewer can step through cardiology and genetics referrals and the surveillance CT. |
 | [Stage 1 to 4](docs/pipeline.html) | The same case as a tree: every node, its value, and the conditions that link the nodes. Click a node for its source, rule and guideline. Change any Stage 1 or 2 value (what-if) and the plan changes at once. Switch between **tree-based** and **LLM-based** reasoning. |
 
 LLM-based reasoning has two buttons:
@@ -121,7 +121,7 @@ src/beyond_the_clot/
   web.py                   exports the live demo's data
   cli.py                   the p2p command
 demo/<case>/               case.json, ehr.csv, segmentation.nii.gz, output/
-docs/                      the live demo (static site): index.html, pipeline.html, followup.html, assets/, data/
+docs/                      the live demo (static site): index.html, chart.html, pipeline.html, followup.html, submission/, assets/, data/
 tests/
 ```
 

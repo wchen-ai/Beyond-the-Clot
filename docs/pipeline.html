@@ -32,10 +32,10 @@
 <body>
 <div class="page">
   <div class="appbar">
-    <a class="mark" href="index.html"><i></i>BEYOND THE CLOT</a>
+    <a class="mark" href="submission/index.html"><i></i>BEYOND THE CLOT</a>
     <div class="ctx">STAGE 1 TO 4 &nbsp;&middot;&nbsp; FROM THE CT TO THE PLAN</div>
     <div class="grow"></div>
-    <div class="right"><a class="nav" id="navChart" href="index.html">Chart demo</a><a class="nav on" href="pipeline.html">Stage 1 to 4</a><span class="badge-env">DEMO</span></div>
+    <div class="right"><a class="nav" id="navChart" href="chart.html">Chart demo</a><a class="nav on" href="pipeline.html">Stage 1 to 4</a><span class="badge-env">DEMO</span></div>
   </div>
 
   <div class="bar">
@@ -275,9 +275,9 @@ function refresh() {
   const c = cs(), p = c.patient, before = c.ehr.filter(e => e.time < c.study.datetime).length;
   $('caseSeg').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.c === cur));
   $('modeSeg').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.m === mode));
-  $('navChart').href = 'index.html?case=' + cur;
+  $('navChart').href = 'chart.html?case=' + cur;
   $('ptline').innerHTML = '<b>' + esc(p.name) + '</b> (fictitious) &middot; ' + esc(p.sex) + ', ' + Math.floor(p.age) + ' y &middot; ' + esc(c.study.description) + ', ' + esc(c.study.datetime.replace('T', ' ')) +
-    ' &middot; ' + c.ehr.length + ' EHR rows, ' + before + ' before the CT &middot; <a href="index.html?case=' + cur + '&done=1">open the chart</a>';
+    ' &middot; ' + c.ehr.length + ' EHR rows, ' + before + ' before the CT &middot; <a href="chart.html?case=' + cur + '&done=1">open the chart</a>';
   tv.update(describe, edgeClass, selected);
   $('tabResult').classList.toggle('on', sideTab === 'result'); $('tabNode').classList.toggle('on', sideTab === 'node');
   $('paneResult').hidden = sideTab !== 'result'; $('paneNode').hidden = sideTab !== 'node';
