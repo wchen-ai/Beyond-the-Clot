@@ -1,0 +1,91 @@
+{
+ "image_id": "aneurysm",
+ "segmentation": "segmentation.nii.gz",
+ "segmentation_labels": {
+  "aorta": 52,
+  "brachiocephalic_trunk": 54,
+  "subclavian_artery_left": 56,
+  "common_carotid_artery_left": 58
+ },
+ "regions": [
+  {
+   "image_id": "aneurysm",
+   "region": "sinus",
+   "region_label": 1,
+   "region_name": "Sinuses of Valsalva",
+   "axis": "long",
+   "diameter_mm": 45.81,
+   "dilation_threshold_mm": 40,
+   "aneurysm_threshold_mm": 45,
+   "class": "aneurysm",
+   "study_class": "aneurysm"
+  },
+  {
+   "image_id": "aneurysm",
+   "region": "ascending",
+   "region_label": 2,
+   "region_name": "Ascending aorta",
+   "axis": "short",
+   "diameter_mm": 32.42,
+   "dilation_threshold_mm": 40,
+   "aneurysm_threshold_mm": 45,
+   "class": "normal",
+   "study_class": "aneurysm"
+  },
+  {
+   "image_id": "aneurysm",
+   "region": "arch",
+   "region_label": 3,
+   "region_name": "Aortic arch",
+   "axis": "long",
+   "diameter_mm": 29.78,
+   "dilation_threshold_mm": 35,
+   "aneurysm_threshold_mm": 40,
+   "class": "normal",
+   "study_class": "aneurysm"
+  },
+  {
+   "image_id": "aneurysm",
+   "region": "descending",
+   "region_label": 4,
+   "region_name": "Descending thoracic aorta",
+   "axis": "short",
+   "diameter_mm": 28.46,
+   "dilation_threshold_mm": 35,
+   "aneurysm_threshold_mm": 40,
+   "class": "normal",
+   "study_class": "aneurysm"
+  }
+ ],
+ "study_class": "aneurysm",
+ "partition": {
+  "n_branches": 3,
+  "branch_status_ok": 1,
+  "arch_source": "branches",
+  "sinus_window_start_mm": 0.0,
+  "root_end_mm": 20.0,
+  "arch_start_mm": 85.1,
+  "arch_end_mm": 120.0,
+  "centerline_length_mm": 327.0,
+  "junction_brachiocephalic_mm": 93.5,
+  "junction_left_common_carotid_mm": 100.7,
+  "junction_left_subclavian_mm": 111.4
+ },
+ "sinus": {
+  "method": "v9_median",
+  "diameter_mm": 45.81,
+  "max_long_mm": 48.66,
+  "n_planes": 20,
+  "start_mm_from_tip": 0.0,
+  "window_end_mm_from_tip": 20.0,
+  "plateau_mm": 4.2,
+  "frac_slices_kept": 1.0,
+  "triage_flag": false
+ },
+ "region_volume_ml": {
+  "sinus": 28.11,
+  "ascending": 50.81,
+  "arch": 22.53,
+  "descending": 106.16
+ }
+}
